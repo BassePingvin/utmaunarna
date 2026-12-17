@@ -109,25 +109,33 @@ async function play(i){
 const DEFAULT_SHOW=[
   {video:'videos/intro.mp4'},                   /* intro */
   {card:0},                                     /* Räkna till 100 */
+  {video:'videos/inslag-100.mp4'},              /*   Inslag 100 */
+  {video:'videos/elias-100.mp4'},               /*   Elias 100 */
+  {board:true},                                 /*   scoreboard */
   {card:5},                                     /* Säg inte samma som Sixten */
+  {board:true},                                 /*   scoreboard */
   {card:2},                                     /* Translator */
   {video:'videos/mandarin-intro.mp4'},          /*   Mandarin intro */
   {video:'videos/mandarin-martin.mp4'},         /*   Mandarin: Martin */
   {video:'videos/mandarin-sara.mp4'},           /*   Mandarin: Sara */
   {video:'videos/mandarin-elias-tasneem.mp4'},  /*   Mandarin: Elias & Tasneem */
+  {board:true},                                 /*   scoreboard */
   {card:3},                                     /* Identifiera objekt */
+  {board:true},                                 /*   scoreboard */
   {card:4},                                     /* Överföra från skål */
+  {board:true},                                 /*   scoreboard */
   {card:1},                                     /* Alfabet kedja */
+  {board:true},                                 /*   scoreboard */
 ];
 /* the outro (eftertexter) is always the very last step, whatever the order above */
 const OUTRO={video:'videos/outro.mp4',outro:true};
 /* names for the running-order window (card numbers as in SCENES in intros.html) */
 const CARD_NAMES=['Räkna till 100','Alfabet kedja','Translator','Identifiera objekt','Överföra från skål','Säg inte samma som Sixten'];
-const VIDEO_LIB=[['videos/intro.mp4','Intro'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
+const VIDEO_LIB=[['videos/intro.mp4','Intro'],['videos/inslag-100.mp4','Inslag 100'],['videos/elias-100.mp4','Elias 100'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
   ['videos/mandarin-sara.mp4','Mandarin – Sara'],['videos/mandarin-elias-tasneem.mp4','Mandarin – Elias & Tasneem']];
-const ORDER_KEY='utmaunarna-order-v1';
-const stepName=st=>st.outro?'Outro (eftertexter)':st.card!=null?(CARD_NAMES[st.card]||'Titelkort '+(st.card+1)):((VIDEO_LIB.find(v=>v[0]===st.video)||[0,st.video])[1]);
-const okStep=st=>st&&(Number.isInteger(st.card)&&CARD_NAMES[st.card]||typeof st.video==='string'&&!st.outro);
+const ORDER_KEY='utmaunarna-order-v2';
+const stepName=st=>st.outro?'Outro (eftertexter)':st.board?'Poängtavla':st.card!=null?(CARD_NAMES[st.card]||'Titelkort '+(st.card+1)):((VIDEO_LIB.find(v=>v[0]===st.video)||[0,st.video])[1]);
+const okStep=st=>st&&(st.board===true||Number.isInteger(st.card)&&CARD_NAMES[st.card]||typeof st.video==='string'&&!st.outro);
 let SHOW=[],cur=null;
 let at=-1;   /* the step on screen now; -1 = before the start */
 function setShow(list,save){
@@ -140,7 +148,8 @@ function setShow(list,save){
 function go(n){
   if(n<0||n>=SHOW.length||busy())return;
   at=n;cur=SHOW[n];const st=cur;
-  if(st.card!=null)play(st.card);
+  if(st.board)points();   /* the scoreboard: Space reveals waiting points, the next Space goes on */
+  else if(st.card!=null)play(st.card);
   else{playId++;startVideo(st.video)}
   const nx=SHOW[n+1];if(nx&&nx.video)preload(nx.video);   /* get the next video ready */
   renderOrder();
@@ -173,6 +182,8 @@ li.next{border-color:#fff}
 li.now .n{color:#fff}
 .t{font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 6px;border-radius:5px;background:#fff;color:#000}
 .t.v{background:#000;color:#fff;border:1px solid #fff}
+.t.b{background:var(--red);color:#fff}
+li.now .t.b{background:#fff;color:var(--red)}
 .name{flex:1;font-weight:700;font-size:16px;min-width:0}
 .tag{font-size:10px;font-weight:800;letter-spacing:.12em;margin-left:6px}
 li button{width:30px;height:30px;background:#2c2c2c;color:#fff;font-size:15px}
@@ -215,7 +226,7 @@ function openOrder(){
   });
   d.getElementById('add').addEventListener('change',e=>{
     const v=e.target.value;e.target.value='';if(!v)return;
-    const list=SHOW.slice(0,-1);list.push(v[0]==='c'?{card:+v.slice(1)}:{video:v.slice(1)});setShow(list,true);
+    const list=SHOW.slice(0,-1);list.push(v==='b'?{board:true}:v[0]==='c'?{card:+v.slice(1)}:{video:v.slice(1)});setShow(list,true);
     ow.scrollTo(0,d.body.scrollHeight);
   });
   /* the main keys work in this window too */
@@ -227,14 +238,14 @@ function renderOrder(){
   const d=ow.document,l=d.getElementById('list');if(!l)return;
   const last=SHOW.length-1,e=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
   l.innerHTML=SHOW.map((st,i)=>`<li class="${i===at?'now':i===at+1?'next':''}"><span class="n">${i+1}</span>`+
-    `<span class="t${st.card!=null?'':' v'}">${st.card!=null?'TITEL':'VIDEO'}</span>`+
+    `<span class="t${st.card!=null?'':st.board?' b':' v'}">${st.card!=null?'TITEL':st.board?'POÄNG':'VIDEO'}</span>`+
     `<span class="name">${e(stepName(st))}${i===at?'<span class="tag">· NU</span>':i===at+1?'<span class="tag">· NÄSTA</span>':''}</span>`+
     `<button class="go" data-a="go" data-i="${i}" title="Spela nu">▶</button>`+
     (st.outro?'<button disabled>↑</button><button disabled>↓</button><button disabled>✕</button>':
     `<button data-a="up" data-i="${i}" title="Flytta upp"${i===0?' disabled':''}>↑</button><button data-a="down" data-i="${i}" title="Flytta ner"${i>=last-1?' disabled':''}>↓</button><button data-a="del" data-i="${i}" title="Ta bort">✕</button>`)+'</li>').join('');
   const sel=d.getElementById('add');
   sel.innerHTML='<option value="">+ Lägg till före outrot…</option><optgroup label="Titelkort">'+CARD_NAMES.map((n,i)=>`<option value="c${i}">${e(n)}</option>`).join('')+
-    '</optgroup><optgroup label="Video">'+VIDEO_LIB.map(v=>`<option value="v${e(v[0])}">${e(v[1])}</option>`).join('')+'</optgroup>';
+    '</optgroup><optgroup label="Poäng"><option value="b">Poängtavla</option></optgroup><optgroup label="Video">'+VIDEO_LIB.map(v=>`<option value="v${e(v[0])}">${e(v[1])}</option>`).join('')+'</optgroup>';
   const now=l.children[at];if(now&&now.scrollIntoView)now.scrollIntoView({block:'nearest'});
 }
 window.openOrder=openOrder;
@@ -318,8 +329,11 @@ function onKey(e){
   if(k==='Enter'){stop(e);showBlank();return}
   if(setup()){ if(e.code==='Digit9'||e.code==='Numpad9'){bd().body.classList.remove('edit');stop(e);draw()} return }
   /* slideshow: Space or → next step, ← back one. On the points screen Space still reveals the points. */
+  /* on the scoreboard Space first reveals any points given, then the next Space goes on */
   const onPoints=intro.hidden&&blank.hidden&&!vidOn;
-  if((k===' '||e.code==='Space')&&!onPoints||k==='ArrowRight'){stop(e);if(!e.repeat)go(at+1);return}
+  if((k===' '||e.code==='Space')&&onPoints){let r={};try{r=bw().revealState()}catch(x){}
+    if(r.running||r.pending){stop(e);if(!r.running&&!e.repeat)try{bw().send()}catch(x){}return}}
+  if(k===' '||e.code==='Space'||k==='ArrowRight'){stop(e);if(!e.repeat)go(at+1);return}
   if(k==='ArrowLeft'){stop(e);if(!e.repeat)go(Math.max(0,at-1));return}
   if(vidOn){
     if(e.code==='KeyP'){stop(e);toggleVideo();return}   /* P pauses / plays a video */

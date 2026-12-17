@@ -132,6 +132,9 @@ async function send(){
   R=null;render();
 }
 
+/* for the show page: is a reveal running, and are there points waiting to be revealed? */
+window.revealState=()=>({running:!!R,pending:S.p.some(q=>q.pend)});
+
 $("stage").addEventListener("click",e=>{
   if(R)return;
   const card=e.target.closest(".card");if(!card)return;
