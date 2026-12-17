@@ -37,8 +37,8 @@ iframe[hidden]{display:none}
 </style>
 </head>
 <body>
-<iframe id="board" src="poangtavla.html?v=2026121702" title="Poängtavla"></iframe>
-<iframe id="intro" src="intros.html?v=2026121702" title="Titelkort" hidden></iframe>
+<iframe id="board" src="poangtavla.html?v=2026121703" title="Poängtavla"></iframe>
+<iframe id="intro" src="intros.html?v=2026121703" title="Titelkort" hidden></iframe>
 <div id="blank" title="Röd skärm"></div>
 <video id="vid" playsinline preload="auto" hidden></video>
 <video id="vid2" playsinline preload="auto" hidden></video>
@@ -121,6 +121,8 @@ const DEFAULT_SHOW=[
   {video:'videos/mandarin-elias-tasneem.mp4'},  /*   Mandarin: Elias & Tasneem */
   {board:true},                                 /*   scoreboard */
   {card:3},                                     /* Identifiera objekt */
+  {video:'videos/identifiera-regel.mp4'},       /*   rules (Martin & Elias) */
+  {video:'videos/identifiera-objekt.mp4'},      /*   Identifiera objekt */
   {board:true},                                 /*   scoreboard */
   {card:4},                                     /* Överföra från skål */
   {board:true},                                 /*   scoreboard */
@@ -131,9 +133,9 @@ const DEFAULT_SHOW=[
 const OUTRO={video:'videos/outro.mp4',outro:true};
 /* names for the running-order window (card numbers as in SCENES in intros.html) */
 const CARD_NAMES=['Räkna till 100','Alfabet kedja','Translator','Identifiera objekt','Överföra från skål','Säg inte samma som Sixten'];
-const VIDEO_LIB=[['videos/intro.mp4','Intro'],['videos/inslag-100.mp4','Inslag 100'],['videos/elias-100.mp4','Elias 100'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
+const VIDEO_LIB=[['videos/intro.mp4','Intro'],['videos/inslag-100.mp4','Inslag 100'],['videos/elias-100.mp4','Elias 100'],['videos/identifiera-regel.mp4','Identifiera – regler (Martin & Elias)'],['videos/identifiera-objekt.mp4','Identifiera objekt – video'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
   ['videos/mandarin-sara.mp4','Mandarin – Sara'],['videos/mandarin-elias-tasneem.mp4','Mandarin – Elias & Tasneem']];
-const ORDER_KEY='utmaunarna-order-v2';
+const ORDER_KEY='utmaunarna-order-v3';
 const stepName=st=>st.outro?'Outro (eftertexter)':st.board?'Poängtavla':st.card!=null?(CARD_NAMES[st.card]||'Titelkort '+(st.card+1)):((VIDEO_LIB.find(v=>v[0]===st.video)||[0,st.video])[1]);
 const okStep=st=>st&&(st.board===true||Number.isInteger(st.card)&&CARD_NAMES[st.card]||typeof st.video==='string'&&!st.outro);
 let SHOW=[],cur=null;
