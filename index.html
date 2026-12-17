@@ -37,8 +37,8 @@ iframe[hidden]{display:none}
 </style>
 </head>
 <body>
-<iframe id="board" src="poangtavla.html" title="Poängtavla"></iframe>
-<iframe id="intro" src="intros.html" title="Titelkort" hidden></iframe>
+<iframe id="board" src="poangtavla.html?v=2026121702" title="Poängtavla"></iframe>
+<iframe id="intro" src="intros.html?v=2026121702" title="Titelkort" hidden></iframe>
 <div id="blank" title="Röd skärm"></div>
 <video id="vid" playsinline preload="auto" hidden></video>
 <video id="vid2" playsinline preload="auto" hidden></video>
@@ -331,8 +331,10 @@ function onKey(e){
   /* slideshow: Space or → next step, ← back one. On the points screen Space still reveals the points. */
   /* on the scoreboard Space first reveals any points given, then the next Space goes on */
   const onPoints=intro.hidden&&blank.hidden&&!vidOn;
-  if((k===' '||e.code==='Space')&&onPoints){let r={};try{r=bw().revealState()}catch(x){}
-    if(r.running||r.pending){stop(e);if(!r.running&&!e.repeat)try{bw().send()}catch(x){}return}}
+  if((k===' '||e.code==='Space')&&onPoints){
+    /* read the points from the scoreboard's saved state, so this also works if an older copy of it is cached */
+    const S=state(),pending=!!(S&&S.p&&S.p.some(q=>+q.pend)),running=busy();
+    if(running||pending){stop(e);if(!running&&!e.repeat)try{bw().send()}catch(x){key('Enter')}return}}
   if(k===' '||e.code==='Space'||k==='ArrowRight'){stop(e);if(!e.repeat)go(at+1);return}
   if(k==='ArrowLeft'){stop(e);if(!e.repeat)go(Math.max(0,at-1));return}
   if(vidOn){
