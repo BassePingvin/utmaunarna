@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utmaunarna scoreboard</title>
+<meta name="claude:search" content="A red-and-black live-stream scoreboard for a group challenge show with no menus on screen: contestants in a ranked line with photos, names and scores, points revealed one contestant at a time. Everything is run from the keyboard like a slideshow: Space steps through the show in order (intro video, animated challenge title cards, videos), the arrow keys go forward and back, 1 to 8 add or remove points, 0 shows the scoreboard and Space reveals the points there, Enter shows a blank red start screen and 9 edits names.">
+<style>
+/* Scoreboard (poangtavla.html) always underneath; title cards (intros.html) play over it on keys 1–9 and H.
+   Both files are used unchanged. The only extra on screen is a faint point strip in the top-right corner. */
+:root{--ff:"futura-pt",Futura,Jost,"Century Gothic",sans-serif;--red:#e50430}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--red);overflow:hidden;color:#fff;font:16px/1.3 var(--ff)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--red)}
+iframe[hidden]{display:none}
+#blank{position:absolute;inset:0;background:var(--red)}
+#vid,#vid2{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain;z-index:5}
+#vid[hidden],#vid2[hidden]{display:none}
+#blank[hidden]{display:none}
+#orderPanel{position:fixed;top:0;right:0;width:min(470px,100vw);height:100%;border:0;z-index:20;background:#000;box-shadow:-6px 0 24px #0008}
+#orderPanel[hidden]{display:none}
+.mgr{position:fixed;right:14px;top:12px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;max-width:calc(100vw - 28px);padding:6px;background:#fff;color:#000;border-radius:10px;box-shadow:0 4px 18px #0000004d}
+.mgr,.mgr[hidden]{display:none!important}   /* no menus on screen: points are set with the keyboard */
+.mgr.run{opacity:.4;pointer-events:none}
+.lbl{font-weight:800;font-size:13px;letter-spacing:.12em;padding:0 6px 0 6px}
+.g{display:flex;align-items:center;gap:3px;padding:3px;border:2px solid #000;border-radius:7px}
+.g span{width:30px;height:30px;margin-right:2px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:#000 center/cover no-repeat;border-radius:50%}
+.g span.has{color:transparent}
+.g button{width:30px;height:30px;border:0;background:#000;color:#fff;font:700 20px/1 var(--ff);cursor:pointer;border-radius:5px}
+.g button:hover{background:#333}
+.g button:active{background:#fff;color:#000;box-shadow:inset 0 0 0 2px #000}
+.g b{min-width:38px;text-align:center;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.g b.on{background:#000;color:#fff;border-radius:4px;padding:2px 0}
+.send{height:38px;padding:0 18px;border:0;border-radius:7px;background:#000;color:#fff;font:800 15px/1 var(--ff);cursor:pointer;margin-right:2px}
+.send:disabled{background:#e6e6e6;color:#999;cursor:default}
+:focus-visible{outline:3px solid #000;outline-offset:2px}
+</style>
+</head>
+<body>
+<iframe id="board" src="poangtavla.html" title="Poängtavla"></iframe>
+<iframe id="intro" src="intros.html" title="Titelkort" hidden></iframe>
+<div id="blank" title="Röd skärm"></div>
+<video id="vid" playsinline preload="auto" hidden></video>
+<video id="vid2" playsinline preload="auto" hidden></video>
+<nav class="mgr" id="mgr" aria-label="Poäng" title=""></nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const board=$('board'),intro=$('intro'),mgr=$('mgr'),blank=$('blank'),vid=$('vid'),vid2=$('vid2');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const bw=()=>board.contentWindow,bd=()=>board.contentDocument;
+let stripOff=false,forwarding=false;
+
+/* ---- point strip: reads the scoreboard's own saved state, drives it with its own keys ---- */
+function state(){try{return JSON.parse(bw().localStorage.getItem('utmaunarna-v3')||'null')}catch(e){return null}}
+const busy=()=>{try{return bd().body.classList.contains('busy')}catch(e){return false}};
+const setup=()=>{try{return bd().body.classList.contains('edit')}catch(e){return false}};
+function key(k){
+  forwarding=true;
+  try{bd().dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))}catch(e){}
+  forwarding=false;
+}
+function adjust(i,d){if(busy())return;key(String(i+1));key(d>0?'ArrowUp':'ArrowDown');draw()}
+function draw(){
+  const S=state(),p=(S&&S.p)||[];
+  const any=p.some(q=>q.pend);
+  const sig=JSON.stringify(p.map(q=>[q.n,q.s,q.pend,q.img?q.img.length:0]))+busy()+setup()+stripOff+intro.hidden;
+  if(sig===draw.last)return;draw.last=sig;
+  mgr.hidden=stripOff||setup()||!intro.hidden;
+  mgr.classList.toggle('has',any);mgr.classList.toggle('run',busy());
+  mgr.innerHTML=`<span class="lbl">POÄNG</span><button class="send" id="send" title="Skicka poäng (Mellanslag)">Skicka</button>`+p.map((q,i)=>`<div class="g"><span data-i="${i}"></span><button data-i="${i}" data-d="-1" aria-label="Minus ett för deltagare ${i+1}">−</button><b>${Math.max(0,(+q.s||0)+(+q.pend||0))}</b><button data-i="${i}" data-d="1" aria-label="Plus ett för deltagare ${i+1}">+</button></div>`).join('');
+  $('send').disabled=!any||busy();
+  mgr.querySelectorAll('.g').forEach((g,i)=>{
+    const q=p[i],sp=g.querySelector('span');
+    sp.title=String(q.n||'');sp.textContent=(String(q.n||'').trim()[0]||'?').toUpperCase();
+    if(q.img){sp.classList.add('has');sp.style.backgroundImage=`url("${q.img}")`}
+    g.querySelector('b').classList.toggle('on',!!q.pend);
+  });
+}
+mgr.addEventListener('click',e=>{
+  if(e.target.id==='send'){try{bw().send()}catch(x){key('Enter')}setTimeout(draw,50);return}
+  const b=e.target.closest('[data-d]');if(b)adjust(+b.dataset.i,+b.dataset.d);
+  try{bw().focus()}catch(x){}
+});
+
+/* ---- title cards ---- */
+const introReady=new Promise(res=>{
+  intro.addEventListener('load',async()=>{try{await intro.contentDocument.fonts.ready}catch(e){}await wait(450);res()},{once:true});
+});
+let playId=0;
+async function play(i){
+  if(busy())return;
+  const id=++playId;
+  await introReady;
+  if(id!==playId)return;
+  /* the card goes up first, then the video on top of it is taken away: no gap in between */
+  blank.hidden=true;intro.hidden=false;draw();
+  try{intro.contentWindow.dispatchEvent(new Event('resize'));intro.contentWindow.show(i)}catch(e){}
+  stopVideo();
+  try{intro.contentWindow.focus()}catch(e){}
+}
+
+/* ---- the show as a slideshow: Space (or →) goes to the next step, ← goes back one ----
+   {card:n}        title card n from SCENES in intros.html; it stays up until the next Space
+   {video:'...'}   a video from the "videos" folder next to this page
+   Every change is a straight cut. The next video is loaded while the current step is on screen, so Space
+   switches at once; what is on screen stays until the next thing is ready. A video that ends holds its last frame. */
+const DEFAULT_SHOW=[
+  {video:'videos/intro.mp4'},                   /* intro */
+  {card:0},                                     /* Räkna till 100 */
+  {card:5},                                     /* Säg inte samma som Sixten */
+  {card:2},                                     /* Translator */
+  {video:'videos/mandarin-intro.mp4'},          /*   Mandarin intro */
+  {video:'videos/mandarin-martin.mp4'},         /*   Mandarin: Martin */
+  {video:'videos/mandarin-sara.mp4'},           /*   Mandarin: Sara */
+  {video:'videos/mandarin-elias-tasneem.mp4'},  /*   Mandarin: Elias & Tasneem */
+  {card:3},                                     /* Identifiera objekt */
+  {card:4},                                     /* Överföra från skål */
+  {card:1},                                     /* Alfabet kedja */
+];
+/* the outro (eftertexter) is always the very last step, whatever the order above */
+const OUTRO={video:'videos/outro.mp4',outro:true};
+/* names for the running-order window (card numbers as in SCENES in intros.html) */
+const CARD_NAMES=['Räkna till 100','Alfabet kedja','Translator','Identifiera objekt','Överföra från skål','Säg inte samma som Sixten'];
+const VIDEO_LIB=[['videos/intro.mp4','Intro'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
+  ['videos/mandarin-sara.mp4','Mandarin – Sara'],['videos/mandarin-elias-tasneem.mp4','Mandarin – Elias & Tasneem']];
+const ORDER_KEY='utmaunarna-order-v1';
+const stepName=st=>st.outro?'Outro (eftertexter)':st.card!=null?(CARD_NAMES[st.card]||'Titelkort '+(st.card+1)):((VIDEO_LIB.find(v=>v[0]===st.video)||[0,st.video])[1]);
+const okStep=st=>st&&(Number.isInteger(st.card)&&CARD_NAMES[st.card]||typeof st.video==='string'&&!st.outro);
+let SHOW=[],cur=null;
+let at=-1;   /* the step on screen now; -1 = before the start */
+function setShow(list,save){
+  SHOW=list.filter(okStep).concat(OUTRO);   /* the same step objects, so the one on screen is still found after a move */
+  at=SHOW.indexOf(cur);
+  if(save)try{localStorage.setItem(ORDER_KEY,JSON.stringify(SHOW.slice(0,-1)))}catch(e){}
+  const nx=SHOW[at+1];if(nx&&nx.video)preload(nx.video);
+  renderOrder();
+}
+function go(n){
+  if(n<0||n>=SHOW.length||busy())return;
+  at=n;cur=SHOW[n];const st=cur;
+  if(st.card!=null)play(st.card);
+  else{playId++;startVideo(st.video)}
+  const nx=SHOW[n+1];if(nx&&nx.video)preload(nx.video);   /* get the next video ready */
+  renderOrder();
+}
+
+/* ---- the running-order window: a separate window (O, or Körordning in the app's menu) that never shows on stream.
+   It lists the show; ↑ ↓ move a step, ✕ removes it, ▶ jumps straight to it, and new steps can be added before the outro.
+   The order is saved in this browser / app. ---- */
+let ow=null;
+const ORDER_HTML=`<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>Körordning – Utmaunarna</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700;800&display=swap">
+<style>
+:root{--ff:"futura-pt",Futura,Jost,"Century Gothic",sans-serif;--red:#e50430}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;font:15px/1.3 var(--ff)}
+header{position:sticky;top:0;z-index:2;background:#000;padding:16px 16px 12px;border-bottom:2px solid #fff}
+h1{margin:0 0 10px;font-size:22px;font-weight:800;letter-spacing:.14em}
+.nav{display:flex;gap:8px}
+h1{display:flex;align-items:center;justify-content:space-between}
+.x{width:32px;height:32px;background:#2c2c2c;color:#fff;font-size:15px}
+button{font:700 14px/1 var(--ff);cursor:pointer;border:0;border-radius:8px}
+.nav button{flex:1;padding:12px 10px;background:#fff;color:#000;letter-spacing:.06em}
+.nav button.next{background:var(--red);color:#fff}
+.hint{margin-top:8px;font-size:12px;color:#9a9a9a}
+ol{list-style:none;margin:0;padding:10px 10px 4px}
+li{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px;margin-bottom:6px;border-radius:10px;background:#161616;border:2px solid transparent}
+li.now{background:var(--red)}
+li.next{border-color:#fff}
+.n{width:26px;font-weight:800;font-variant-numeric:tabular-nums;color:#9a9a9a}
+li.now .n{color:#fff}
+.t{font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 6px;border-radius:5px;background:#fff;color:#000}
+.t.v{background:#000;color:#fff;border:1px solid #fff}
+.name{flex:1;font-weight:700;font-size:16px;min-width:0}
+.tag{font-size:10px;font-weight:800;letter-spacing:.12em;margin-left:6px}
+li button{width:30px;height:30px;background:#2c2c2c;color:#fff;font-size:15px}
+li button.go{background:#fff;color:#000}
+li button:disabled{opacity:.25;cursor:default}
+.add{display:flex;gap:8px;padding:6px 10px 18px}
+select{flex:1;font:600 14px var(--ff);padding:10px;border-radius:8px;border:0}
+.reset{padding:10px 12px;background:#2c2c2c;color:#fff}
+</style></head><body>
+<header><h1>KÖRORDNING<button class="x" data-a="close" title="Stäng">✕</button></h1>
+<div class="nav"><button data-a="prev">◀ FÖREGÅENDE</button><button class="next" data-a="next">NÄSTA ▶</button></div>
+<div class="hint">Mellanslag / → nästa · ← föregående · 0 poäng · Enter röd skärm</div></header>
+<ol id="list"></ol>
+<div class="add"><select id="add"></select><button class="reset" data-a="reset">Återställ</button></div>
+</body></html>`;
+/* O always brings it to the front: an open order window is closed and opened again on top.
+   Where pop-up windows are not allowed (some websites), it opens as a panel at the side of the page instead. */
+let panel=null;
+function openOrder(){
+  if(panel&&!panel.hidden){try{ow.focus()}catch(e){}return}
+  if(ow&&!ow.closed&&!panel)try{ow.close()}catch(e){}
+  ow=null;
+  try{ow=window.open('','utmaunarna-order-'+Date.now(),'width=470,height=860')}catch(e){ow=null}
+  if(!ow){
+    if(!panel){panel=document.createElement('iframe');panel.id='orderPanel';panel.title='Körordning';document.body.appendChild(panel)}
+    panel.hidden=false;ow=panel.contentWindow;
+  }else if(panel){panel.hidden=true}
+  const d=ow.document;d.open();d.write(ORDER_HTML);d.close();
+  d.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const a=b.dataset.a,i=+b.dataset.i,list=SHOW.slice(0,-1);
+    if(a==='close'){if(panel&&ow===panel.contentWindow){panel.hidden=true;try{board.contentWindow.focus()}catch(x){}}else ow.close();return}
+    if(a==='next')go(at+1);
+    else if(a==='prev')go(Math.max(0,at-1));
+    else if(a==='go')go(i);
+    else if(a==='up'&&i>0){[list[i-1],list[i]]=[list[i],list[i-1]];setShow(list,true)}
+    else if(a==='down'&&i<list.length-1){[list[i+1],list[i]]=[list[i],list[i+1]];setShow(list,true)}
+    else if(a==='del'){list.splice(i,1);setShow(list,true)}
+    else if(a==='reset'&&ow.confirm('Återställa körordningen?'))setShow(DEFAULT_SHOW,true);
+  });
+  d.getElementById('add').addEventListener('change',e=>{
+    const v=e.target.value;e.target.value='';if(!v)return;
+    const list=SHOW.slice(0,-1);list.push(v[0]==='c'?{card:+v.slice(1)}:{video:v.slice(1)});setShow(list,true);
+    ow.scrollTo(0,d.body.scrollHeight);
+  });
+  /* the main keys work in this window too */
+  d.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;onKey(e)},true);
+  renderOrder();ow.focus();
+}
+function renderOrder(){
+  if(!ow||ow.closed||panel&&ow===panel.contentWindow&&panel.hidden)return;
+  const d=ow.document,l=d.getElementById('list');if(!l)return;
+  const last=SHOW.length-1,e=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  l.innerHTML=SHOW.map((st,i)=>`<li class="${i===at?'now':i===at+1?'next':''}"><span class="n">${i+1}</span>`+
+    `<span class="t${st.card!=null?'':' v'}">${st.card!=null?'TITEL':'VIDEO'}</span>`+
+    `<span class="name">${e(stepName(st))}${i===at?'<span class="tag">· NU</span>':i===at+1?'<span class="tag">· NÄSTA</span>':''}</span>`+
+    `<button class="go" data-a="go" data-i="${i}" title="Spela nu">▶</button>`+
+    (st.outro?'<button disabled>↑</button><button disabled>↓</button><button disabled>✕</button>':
+    `<button data-a="up" data-i="${i}" title="Flytta upp"${i===0?' disabled':''}>↑</button><button data-a="down" data-i="${i}" title="Flytta ner"${i>=last-1?' disabled':''}>↓</button><button data-a="del" data-i="${i}" title="Ta bort">✕</button>`)+'</li>').join('');
+  const sel=d.getElementById('add');
+  sel.innerHTML='<option value="">+ Lägg till före outrot…</option><optgroup label="Titelkort">'+CARD_NAMES.map((n,i)=>`<option value="c${i}">${e(n)}</option>`).join('')+
+    '</optgroup><optgroup label="Video">'+VIDEO_LIB.map(v=>`<option value="v${e(v[0])}">${e(v[1])}</option>`).join('')+'</optgroup>';
+  const now=l.children[at];if(now&&now.scrollIntoView)now.scrollIntoView({block:'nearest'});
+}
+window.openOrder=openOrder;
+window.openOrderWin=()=>ow&&!ow.closed?ow.document:null;   /* for the app's self-test */
+
+/* In the Mac app the videos play in the system's own video player, laid over this page
+   (its web view will not start video by itself); in a browser they play in two <video> elements,
+   one on screen and one loading the next video. */
+const NATIVE=!!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.video);
+const nat=m=>{try{webkit.messageHandlers.video.postMessage(m)}catch(e){}};
+const vids=[vid,vid2];
+let vidOn=false,vidPaused=false,shownV=null,pendingV=null;
+/* a player for src that is not on screen: one that already has it loaded, else a free one */
+function spare(src,forPlay){
+  const free=vids.filter(v=>v!==shownV&&(forPlay||v!==pendingV));
+  return free.find(v=>v.dataset.src===src)||free.find(v=>v!==pendingV)||free[0];
+}
+function load(v,src){if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.load()}}
+function preload(src){if(NATIVE)return nat({cmd:'preload',src});if(shownV&&shownV.dataset.src===src)return;const v=spare(src,false);if(v)load(v,src)}
+/* the video replaces what is on screen when its first frame is ready */
+function videoShown(){if(!vidOn)return;intro.hidden=true;blank.hidden=false}
+window.videoShown=videoShown;
+function startVideo(src){
+  vidOn=true;vidPaused=false;
+  if(NATIVE)return nat({cmd:'play',src});
+  const v=spare(src,true);pendingV=v;load(v,src);v.currentTime=0;
+  const swap=()=>{
+    if(!vidOn||pendingV!==v||v.dataset.src!==src)return;
+    pendingV=null;
+    v.hidden=false;v.style.zIndex=6;
+    for(const o of vids)if(o!==v){o.pause();o.hidden=true;o.style.zIndex=5}
+    shownV=v;videoShown();
+  };
+  v.addEventListener('playing',swap,{once:true});
+  v.muted=false;
+  const p=v.play();
+  if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError'){v.muted=true;v.play().catch(()=>{})}});
+}
+/* take the video off screen at once (a title card, 0, Esc, Enter) */
+function stopVideo(){
+  if(!vidOn&&!shownV)return;
+  vidOn=false;
+  if(NATIVE)return nat({cmd:'stop'});
+  for(const v of vids){v.pause();v.hidden=true}
+  shownV=null;pendingV=null;
+}
+function toggleVideo(){
+  vidPaused=!vidPaused;
+  if(NATIVE)return nat({cmd:vidPaused?'pause':'resume'});
+  if(shownV)vidPaused?shownV.pause():shownV.play();
+}
+/* a finished video holds its last frame until the next Space */
+window.videoEnded=()=>{};
+/* 0: always back to the scoreboard, whatever is showing */
+function points(){
+  playId++;stopVideo();blank.hidden=true;intro.hidden=true;stripOff=false;
+  try{bd().body.classList.remove('edit')}catch(e){}
+  draw.last=null;draw();
+  try{board.contentWindow.focus()}catch(e){}
+}
+/* the blank red screen: the start screen, and where Enter and Esc (from a title card) go */
+function showBlank(){if(busy())return;playId++;stopVideo();intro.hidden=true;blank.hidden=false;try{bd().body.classList.remove('edit')}catch(e){}draw.last=null;draw();try{board.contentWindow.focus()}catch(e){}}
+function back(){if(intro.hidden)return;showBlank()}
+
+/* ---- keys: caught before the pages' own handlers ---- */
+/* Shift on its own (pressed and let go) shows/hides − and + on the photos */
+let shiftAlone=false;
+const isShift=e=>e.key==='Shift'||e.code==='ShiftLeft'||e.code==='ShiftRight';
+function onKeyUp(e){
+  if(isShift(e)&&shiftAlone){shiftAlone=false;if(!busy()&&intro.hidden&&blank.hidden){try{bd().body.classList.toggle('ctlon')}catch(x){}}}
+}
+function onKey(e){
+  if(forwarding)return;
+  shiftAlone=isShift(e)&&!e.repeat;
+  if(isShift(e))return;
+  const t=e.target;
+  if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA)$/.test(t.tagName)))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(k==='0'||e.code==='Digit0'||e.code==='Numpad0'){stop(e);points();return}
+  if(k==='Enter'){stop(e);showBlank();return}
+  if(setup()){ if(e.code==='Digit9'||e.code==='Numpad9'){bd().body.classList.remove('edit');stop(e);draw()} return }
+  /* slideshow: Space or → next step, ← back one. On the points screen Space still reveals the points. */
+  const onPoints=intro.hidden&&blank.hidden&&!vidOn;
+  if((k===' '||e.code==='Space')&&!onPoints||k==='ArrowRight'){stop(e);if(!e.repeat)go(at+1);return}
+  if(k==='ArrowLeft'){stop(e);if(!e.repeat)go(Math.max(0,at-1));return}
+  if(vidOn){
+    if(e.code==='KeyP'){stop(e);toggleVideo();return}   /* P pauses / plays a video */
+    if(k==='Escape'){stop(e);stopVideo();showBlank();return}
+  }
+  if(e.code==='KeyO'){stop(e);openOrder();return}   /* O: the running-order window */
+  /* points, invisible: 1 2 3 4 add one to contestant 1–4, 5 6 7 8 take one away (Shift = 5) */
+  const dg=/^(Digit|Numpad)([1-8])$/.exec(e.code);
+  if(dg){stop(e);const d=+dg[2]-1,i=d%4,dir=d<4?1:-1;for(let n=e.shiftKey?5:1;n--;)adjust(i,dir);return}
+  if(!intro.hidden){if(k==='Escape'){stop(e);back()}return}
+  if(e.code==='Digit9'||e.code==='Numpad9'){stop(e);blank.hidden=true;bd().body.classList.add('edit');draw();return}
+  if(k===' '||e.code==='Space'){stop(e);if(blank.hidden)try{bw().send()}catch(x){key('Enter')}return}
+  if(k==='Escape'){stop(e);key('Escape');return}
+}
+function stop(e){e.preventDefault();e.stopImmediatePropagation()}
+addEventListener('keydown',onKey,true);addEventListener('keyup',onKeyUp,true);
+
+board.addEventListener('load',()=>{
+  try{
+    const w=bw();
+    w.document.body.classList.remove('edit');   /* start stream-clean: only the corner strip */
+    w.addEventListener('keydown',onKey,true);w.addEventListener('keyup',onKeyUp,true);
+    let q=0;new MutationObserver(()=>{if(!q){q=requestAnimationFrame(()=>{q=0;draw()})}}).observe(w.document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style']});
+    w.focus();
+  }catch(e){}
+  draw();
+});
+{let saved=null;try{saved=JSON.parse(localStorage.getItem(ORDER_KEY)||'null')}catch(e){}setShow(Array.isArray(saved)&&saved.length?saved:DEFAULT_SHOW,false)}
+intro.addEventListener('load',()=>{try{intro.contentWindow.addEventListener('keydown',onKey,true);intro.contentWindow.addEventListener('keyup',onKeyUp,true)}catch(e){}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UTMAUNARNA Poängtavla</title>
+<meta name="claude:search" content="A 16:9 red-and-black live-stream scoreboard with rounded photos and the names and scores set directly on the red background. Contestants sit in a horizontal line ranked from most to least points, with a white ring and crown on the leader. When the operator sends points, each contestant fills the screen in turn while their score counts up, and the view zooms back out to the ranked line between each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e50430;--font:"Futura PT","Futura","Jost","Century Gothic",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--red);overflow:hidden;font-family:var(--font);color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:var(--red)}
+.card{position:absolute;color:#fff;display:flex;flex-direction:column;cursor:pointer;
+transition:left 1.2s cubic-bezier(.5,0,.15,1),top 1.2s cubic-bezier(.5,0,.15,1),width 1.2s cubic-bezier(.5,0,.15,1),height 1.2s cubic-bezier(.5,0,.15,1),opacity .7s ease}
+.card.lead .ph{box-shadow:0 0 0 12px #fff}
+.ph{position:relative;flex:1;min-height:0;border-radius:64px;background:#2c2c2c center/cover no-repeat;display:grid;place-items:center;font-size:150px;font-weight:800;color:#555;overflow:hidden;box-shadow:0 0 0 0 #fff;transition:font-size 1.2s,box-shadow .9s}
+.card.focus .ph{font-size:320px}
+.rk,.crown{position:absolute;top:28px;width:72px;height:72px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:42px;font-weight:800;transition:opacity .8s,transform .8s}
+.rk{left:28px}
+.crown{right:28px;color:var(--red);opacity:0;transform:scale(.4)}
+.card.lead .crown{opacity:1;transform:none}
+.card.focus .rk{opacity:0}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px 0;transition:padding 1.2s}
+.card.focus .cap{padding:16px 40px 0}
+.nm{flex:1;min-width:0;font-size:36px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none;transition:font-size 1.2s}
+.sc{font-size:84px;font-weight:800;line-height:1.05;transition:font-size 1.2s}
+.card.focus .nm{font-size:48px}
+.ctl{display:none;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);gap:6px;align-items:center;background:#000;border-radius:60px;padding:6px;color:#fff}
+/* − and + on every photo; they vanish the moment points are sent */
+body.ctlon:not(.busy) .ctl{display:flex}   /* Shift shows/hides them; Enter hides them */
+#zero{display:none;position:fixed;top:16px;right:16px;z-index:5;font:800 18px var(--font);padding:12px 22px;background:#fff;color:#000;border:0;border-radius:10px;cursor:pointer;box-shadow:0 4px 18px #0000004d}
+#zero.sure{background:#000;color:#fff}
+body.ctlon:not(.busy) #zero{display:block}
+.ctl button{width:52px;height:52px;border-radius:50%;font:800 34px/1 var(--font);background:#2a2a2a;color:#fff;border:0;cursor:pointer}
+.ctl button:hover{background:var(--red)}
+.pd{min-width:56px;text-align:center;font-size:30px;font-weight:800;opacity:.35}
+.pd.on{opacity:1}
+body.edit .ph{cursor:copy}
+#bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#000;border-top:2px solid #fff;font-size:15px;z-index:9}
+/* no menus on screen */
+body.busy #bar button{opacity:.4;pointer-events:none}
+#bar button{font:600 15px var(--font);padding:9px 18px;background:#000;color:#fff;border:2px solid #fff;border-radius:99px;cursor:pointer}
+#bar button:hover{background:var(--red);border-color:var(--red)}
+#bar #bSend{background:#fff;color:#000;font-weight:800}
+#bar #bSend:hover{background:var(--red);color:#fff}
+#bar span{opacity:.75;margin-left:auto}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.card,.ph,.cap,.nm,.sc{transition-duration:.01s}}
+</style>
+</head>
+<body class="edit">
+<div id="stage"></div>
+<div id="bar">
+  <button id="bSend">Skicka poäng (Enter)</button>
+  <button id="bClear">Rensa väntande (Esc)</button>
+  <button id="bAdd">+ Deltagare</button>
+  <button id="bDel">– Ta bort vald</button>
+  <button id="bReset">Nollställ poäng</button>
+  <button id="bHide">Dölj kontroller (H)</button>
+  <span>1–6 välj · ↑/↓ ±1 · Shift ±5 · klicka foto för att byta · klicka namn för att redigera</span>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<button id="zero" type="button">Nollställ alla</button>
+<script>
+const KEY="utmaunarna-v3";
+const NAMES=["Sara","Elias","Tasneem","Martin"];
+let S={sel:0,p:NAMES.map(n=>({n,s:0,pend:0,img:""}))};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+/* every start: everyone on 0 points; placeholder names become the cast */
+/* each contestant's own photo, cropped with the head in the middle; a photo picked in setup (key 9) still wins */
+const PHOTOS={Sara:"photo-sara.jpg",Elias:"photo-elias.jpg",Tasneem:"photo-tasneem.jpg",Martin:"photo-martin.jpg"};
+S.p.forEach((q,i)=>{q.s=0;q.pend=0;if(NAMES[i]&&(!q.n||/^Deltagare \d+$/.test(q.n)))q.n=NAMES[i];if(!/^data:/.test(q.img||"")&&PHOTOS[q.n])q.img=PHOTOS[q.n]});
+S.p.forEach(q=>q.pend=q.pend||0);
+let R=null,cards=[];
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ini=n=>(n.trim()[0]||"?").toUpperCase();
+const sc=i=>R?R.shown[i]:S.p[i].s;
+const order=()=>S.p.map((_,i)=>i).sort((a,b)=>sc(b)-sc(a)||a-b);
+const rank=i=>1+S.p.filter((_,j)=>sc(j)>sc(i)).length;
+const PAD=56,GAP=32,FOCUS={l:510,t:56,w:900,h:968};
+function slot(k,n){const w=(1920-2*PAD-(n-1)*GAP)/n,h=Math.min(920,w*2.2);return{l:PAD+k*(w+GAP),t:(1080-h)/2,w,h}}
+const TPL=`<div class="ph"><span class="ini"></span><div class="rk"></div><div class="crown"><svg viewBox="0 0 24 24" width="42" height="42" fill="currentColor" aria-label="Ledare"><path d="M2.5 19h19v2h-19zM3 8l4.5 4L12 4l4.5 8L21 8l-2 9H5z"/></svg></div><div class="ctl"><button data-d="-1" aria-label="Minus ett poäng">−</button><span class="pd"></span><button data-d="1" aria-label="Plus ett poäng">+</button></div></div><div class="cap"><div class="nm" contenteditable spellcheck="false"></div><div class="sc"></div></div>`;
+
+function render(){
+  if(S.sel>=S.p.length)S.sel=Math.max(0,S.p.length-1);
+  if(cards.length!==S.p.length){
+    $("stage").innerHTML="";
+    cards=S.p.map((_,i)=>{const d=document.createElement("div");d.className="card";d.dataset.i=i;d.innerHTML=TPL;$("stage").appendChild(d);return d});
+  }
+  document.body.classList.toggle("busy",!!R);
+  const n=S.p.length,ord=R?R.ord:order();
+  const top=Math.max(...S.p.map((_,i)=>sc(i)));
+  cards.forEach((d,i)=>{
+    const q=S.p[i],f=!!R&&R.active===i,s0=slot(ord.indexOf(i),n),r=f?{l:FOCUS.l,w:FOCUS.w,t:s0.t,h:s0.h}:s0;   /* reveal widens the card only; height stays */
+    const st=d.style;st.left=r.l+"px";st.top=r.t+"px";st.width=r.w+"px";st.height=r.h+"px";
+    st.opacity=(!R||R.active===-1||f)?1:0;st.zIndex=f?5:1;st.pointerEvents=R?"none":"";
+    d.classList.toggle("focus",f);
+    d.classList.toggle("lead",!f&&(R?R.lead.includes(i):top>0&&sc(i)===top));
+    d.classList.toggle("sel",i===S.sel);
+    const ph=d.querySelector(".ph");ph.style.backgroundImage=q.img?`url("${q.img}")`:"";
+    d.querySelector(".ini").textContent=q.img?"":ini(q.n);
+    d.querySelector(".rk").textContent=R?R.rank[i]:rank(i);
+    const nm=d.querySelector(".nm");if(document.activeElement!==nm&&nm.textContent!==q.n)nm.textContent=q.n;
+    d.querySelector(".sc").textContent=sc(i);
+    const pd=d.querySelector(".pd");pd.textContent=(q.pend>0?"+":"")+q.pend;pd.classList.toggle("on",!!q.pend);
+  });
+  save();
+}
+function stagePts(d){const q=S.p[S.sel];if(!q||R)return;q.pend+=d;render()}
+
+async function send(){
+  if(R||!S.p.some(q=>q.pend))return;
+  document.body.classList.remove("ctlon");
+  const ord=order().reverse().filter(i=>Math.max(0,S.p[i].s+S.p[i].pend)!==S.p[i].s);
+  if(!ord.length){S.p.forEach(q=>q.pend=0);render();return}
+  const top0=Math.max(...S.p.map(q=>q.s));
+  R={shown:S.p.map(q=>q.s),active:-1,ord:order(),rank:S.p.map((_,i)=>rank(i)),lead:top0>0?S.p.map((_,i)=>i).filter(i=>S.p[i].s===top0):[]};render();await sleep(1000);   /* controls gone, 1 s of stillness, then the reveal */
+  for(const i of ord){
+    R.active=i;render();await sleep(1400);
+    const q=S.p[i],target=Math.max(0,q.s+q.pend),n=Math.abs(target-R.shown[i]),dir=target>R.shown[i]?1:-1,step=Math.min(200,1200/n);
+    while(R.shown[i]!==target){R.shown[i]+=dir;render();await sleep(step)}
+    await sleep(900);
+    R.active=-1;render();await sleep(1500);
+  }
+  await sleep(900);
+  S.p.forEach(q=>{q.s=Math.max(0,q.s+q.pend);q.pend=0});
+  R=null;render();
+}
+
+$("stage").addEventListener("click",e=>{
+  if(R)return;
+  const card=e.target.closest(".card");if(!card)return;
+  S.sel=+card.dataset.i;
+  if(e.target.closest(".ctl")){const b=e.target.closest("button");if(b)stagePts(+b.dataset.d);return}
+  if(e.target.closest(".nm"))return;
+  render();
+  if(e.target.closest(".ph")&&document.body.classList.contains("edit"))$("file").click();
+});
+$("stage").addEventListener("input",e=>{const nm=e.target.closest(".nm");if(!nm)return;S.p[+nm.closest(".card").dataset.i].n=nm.textContent;save()});
+$("stage").addEventListener("focusout",e=>{if(e.target.closest(".nm"))render()});
+$("file").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{const m=1100,k=Math.min(1,m/Math.max(img.width,img.height));
+    const cv=document.createElement("canvas");cv.width=img.width*k;cv.height=img.height*k;
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    S.p[S.sel].img=cv.toDataURL("image/jpeg",.85);URL.revokeObjectURL(u);render()};
+  img.src=u;e.target.value="";
+});
+
+$("bSend").onclick=send;
+$("bClear").onclick=()=>{S.p.forEach(q=>q.pend=0);render()};
+$("bAdd").onclick=()=>{if(S.p.length>=6)return;S.p.push({n:"Deltagare "+(S.p.length+1),s:0,pend:0,img:""});S.sel=S.p.length-1;render()};
+$("bDel").onclick=()=>{if(S.p.length<=1)return;S.p.splice(S.sel,1);render()};
+let rt;$("bReset").onclick=()=>{const b=$("bReset");
+  if(!rt){b.textContent="Klicka igen för att nollställa";rt=setTimeout(()=>{rt=0;b.textContent="Nollställ poäng"},3000);return}
+  clearTimeout(rt);rt=0;b.textContent="Nollställ poäng";S.p.forEach(q=>{q.s=0;q.pend=0});render()};
+$("bHide").onclick=()=>document.body.classList.remove("edit");
+/* everyone back to 0: click twice (the first click asks) */
+let zt;$("zero").onclick=()=>{const b=$("zero");
+  if(!zt){b.textContent="Säker? Klicka igen";b.classList.add("sure");zt=setTimeout(()=>{zt=0;b.textContent="Nollställ alla";b.classList.remove("sure")},3000);return}
+  clearTimeout(zt);zt=0;b.textContent="Nollställ alla";b.classList.remove("sure");S.p.forEach(q=>{q.s=0;q.pend=0});render()};
+
+document.addEventListener("keydown",e=>{
+  if(e.target.isContentEditable){if(e.key==="Enter"){e.preventDefault();e.target.blur()}return}
+  const k=e.key;
+  if(k.toLowerCase()==="h"){document.body.classList.toggle("edit");return}
+  if(R)return;
+  if(k==="Enter"){send();return}
+  if(k==="Escape"){S.p.forEach(q=>q.pend=0);render();return}
+  if(/^[1-6]$/.test(k)&&S.p[+k-1]){S.sel=+k-1;render();return}
+  const st=e.shiftKey?5:1;
+  if(k==="ArrowUp"||k==="+"){e.preventDefault();stagePts(st)}
+  if(k==="ArrowDown"||k==="-"){e.preventDefault();stagePts(-st)}
+});
+
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();render();
+</script>
+</body>
+</html>

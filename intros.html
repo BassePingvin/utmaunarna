@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UTMAUNARNA Utmaningar</title>
+<meta name="claude:search" content="Six 16:9 red-and-black animated challenge title cards in one page, switched with the keys 1 to 5 and H. Each card has a big title that animates in, a short animation about the task, such as a laughing face, a bouncing ping-pong ball, a card tower or chopsticks moving rice, and then one black box summing up the challenge and its rules.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e50430;--font:"Futura PT","Futura","Jost","Century Gothic",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--red);overflow:hidden;font-family:var(--font);color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:var(--red);overflow:hidden}
+.layer{position:absolute;inset:0;visibility:hidden}
+.layer.on{visibility:visible}
+.ttl{position:absolute;left:0;right:0;top:390px;transform:translateY(-50%);text-align:center;font-weight:800;line-height:1;letter-spacing:-3px;white-space:nowrap;z-index:2}
+.ln{display:inline-block}
+.ln i{display:inline-block;font-style:normal;opacity:0}
+/* one summary box under the title */
+.sum{position:absolute;left:50%;top:570px;width:max-content;max-width:1760px;transform:translateX(-50%);background:#000;border-radius:28px;padding:34px 80px 40px;text-align:center;white-space:nowrap;opacity:0}
+.sum b{display:block;font-size:68px;font-weight:800;line-height:1.05}
+.sum b i{display:inline-block;font-style:normal;opacity:0}
+.sum::after{content:"";position:absolute;left:80px;right:80px;bottom:18px;height:8px;border-radius:4px;background:var(--red);transform:scaleX(0)}
+/* shared: every task animation leaves before the summary box arrives */
+.fx{position:absolute;inset:0;pointer-events:none}
+/* 1 hide'n'seek: scanning ring */
+.ring{position:absolute;top:790px;left:-360px;width:320px;height:320px;margin-top:-160px;border:14px solid #fff;border-radius:50%}
+/* 2 laugh: a laughing face and floating HA */
+.face{position:absolute;left:810px;top:650px;width:300px;height:300px}
+.face svg{display:block}
+.ha{position:absolute;font-size:92px;font-weight:800;opacity:0}
+/* 3 ping pong: ball bouncing along a table into a bowl */
+.table{position:absolute;left:140px;top:856px;width:1340px;height:14px;background:#fff;border-radius:7px;transform-origin:left;transform:scaleX(0)}
+.bowl{position:absolute;width:280px;height:130px;background:none;border:14px solid #fff;border-radius:14px 14px 140px 140px}
+.pong .bowl{left:1440px;top:800px;transform:scale(0);transform-origin:50% 100%}
+.px{position:absolute;left:150px;top:0}
+.ball{width:60px;height:60px;border-radius:50%;background:#fff;opacity:0}
+.drop{position:absolute;left:1569px;top:796px;width:22px;height:22px;border-radius:50%;background:#fff;opacity:0}
+/* 4 card tower: cards stack up, then topple */
+.tw{position:absolute;inset:0;transform-origin:960px 1040px}
+.cd{position:absolute;background:#fff;border-radius:7px;opacity:0}
+/* 5 räkna till 100: swinging clock */
+.cw{position:absolute;right:140px;top:520px;width:300px;height:520px;opacity:0;z-index:3}
+.ck{width:300px;height:520px;transform-origin:50% 0}
+.ck svg{display:block}
+.hand{transform-origin:150px 340px}
+/* 7 translator: speech bubbles, Swedish questions and Chinese answers */
+.bub{position:absolute;padding:24px 48px 28px;border-radius:40px;font-size:66px;font-weight:800;white-space:nowrap;opacity:0;font-family:var(--font),"PingFang SC","Hiragino Sans GB",sans-serif}
+.bub.l{background:#000;color:#fff;transform-origin:0 100%}
+.bub.r{background:#fff;color:#000;transform-origin:100% 100%}
+.bub::after{content:"";position:absolute;bottom:-12px;width:36px;height:36px;background:inherit;border-radius:0 0 8px 0;transform:rotate(45deg)}
+.bub.l::after{left:46px}
+.bub.r::after{right:46px}
+/* 8 identifiera objekt: things come up out of a box, "?" turns into "!" */
+.box{position:absolute;left:760px;top:800px;width:400px;height:220px;border:14px solid #fff;border-top:0;border-radius:0 0 14px 14px;background:none;z-index:1;transform:scale(0);transform-origin:50% 100%}
+.box::before,.box::after{content:"";position:absolute;top:-7px;width:150px;height:14px;background:#fff;border-radius:7px}
+.box::before{left:-136px;transform-origin:100% 50%;transform:rotate(24deg)}
+.box::after{right:-136px;transform-origin:0 50%;transform:rotate(-24deg)}
+.it{position:absolute;z-index:2;opacity:0}
+.i1{left:850px;top:860px;width:100px;height:100px;border:14px solid #fff;border-radius:50%}
+.i2{left:1000px;top:856px;width:110px;height:100px}
+.i2 svg{display:block}
+.mk{position:absolute;font-size:120px;font-weight:800;line-height:1;opacity:0;z-index:3}
+/* 9 överföra från skål: chopsticks move rice between two bowls */
+.bw .bowl{top:830px;width:320px;height:140px;transform:scale(0);transform-origin:50% 100%}
+.b1{left:520px}.b2{left:1080px}
+.gr{position:absolute;width:16px;height:9px;border-radius:50%;background:#fff}
+.g2{opacity:0}
+.cs{position:absolute;left:0;top:0;transform:translate(680px,826px);opacity:0}
+.cy{position:absolute;left:0;top:0}
+.cy i{position:absolute;left:-7px;top:-230px;width:14px;height:230px;background:#fff;border-radius:7px;transform-origin:50% 100%}
+.cy i:first-child{transform:rotate(24deg)}
+.cy i:nth-child(2){transform:rotate(30deg)}
+.cy .cg{left:-8px;top:-8px;width:16px;height:9px;background:#fff;border-radius:50%;transform:none;opacity:0}
+/* H frekvens: a speaker plays a wave whose pitch keeps dropping, then a "?" */
+/* 6 alfabet kedja: a chain of letter tiles joined by links */
+.al{position:absolute;top:720px;width:150px;height:150px;border:14px solid #fff;border-radius:36px;display:grid;place-items:center;font-size:92px;font-weight:800;line-height:1;opacity:0}
+.dts{position:absolute;top:720px;height:150px;font-size:110px;font-weight:800;line-height:1;display:grid;place-items:center;opacity:0}
+.lk{position:absolute;top:790px;height:14px;border-radius:7px;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+/* 10 säg inte samma som sixten: the same answer twice gets crossed out */
+.no{position:absolute;left:865px;top:675px;opacity:0}
+.no svg{display:block}
+/* timeline */
+.play .ln i{animation:up .8s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(.5s + var(--k)*.07s)}
+.play .ttl{animation:lift 1s 3.7s cubic-bezier(.5,0,.15,1) both}
+.play .sum{animation:open 1s 4.3s cubic-bezier(.7,0,.2,1) both}
+.play .sum b i{animation:up .55s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(5.15s + var(--k)*.09s)}
+.play .sum::after{animation:grow .6s 5.5s cubic-bezier(.3,0,.2,1) both}
+.play .fx{animation:fxout .4s 3.4s both}
+.play .ring{animation:scan 1.6s 1.8s ease-in-out both}
+.play .face{animation:faceIn .7s .6s cubic-bezier(.3,1.4,.5,1) both}
+.play .face svg{animation:shake .2s 1.3s 10 alternate ease-in-out}
+.play .ha{animation:ha 1s ease-out both;animation-delay:calc(1.2s + var(--k)*.36s)}
+.play .table{animation:grow .5s .45s cubic-bezier(.3,0,.2,1) both}
+.play .pong .bowl{animation:pop0 .5s .6s cubic-bezier(.3,1.5,.5,1) both,wob .5s 2.9s ease-out}
+.play .px{animation:px 2.1s .8s linear both}
+.play .py{animation:py 2.1s .8s both}
+.play .ball{animation:fxin .3s .8s both,sink .25s 2.9s ease-in forwards}
+.play .drop{animation:splash .6s 2.9s ease-out both}
+.play .cd{animation:stack .45s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(.7s + var(--k)*.12s)}
+.play .tw{animation:topple .55s 2.85s cubic-bezier(.6,0,.9,.6) both}
+.play .cw{animation:drop 1s .4s cubic-bezier(.3,1.3,.5,1) both,clockout .6s 3s ease-in forwards}
+.play .ck{animation:swing 2.2s ease-in-out infinite alternate}
+.play .hm{animation:spin 24s linear infinite}
+.play .hh{animation:spin 240s linear infinite}
+.play .bub{animation:bub .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.8s + var(--k)*.6s)}
+.play .al,.play .dts{animation:popm .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.6s + var(--k)*.36s)}
+.play .lk{animation:grow .3s both;animation-delay:calc(.9s + var(--k)*.36s)}
+.play .no{animation:popm .5s 2.3s cubic-bezier(.3,1.6,.5,1) both}
+/* säg inte samma som sixten (H): a category, Sixten's hidden answer is turned over, then struck out */
+.kt{position:absolute;left:420px;top:740px;width:420px;height:170px;border:14px solid #fff;border-radius:32px;display:grid;place-items:center;font-size:96px;font-weight:800;line-height:1;opacity:0}
+.kl{position:absolute;left:840px;top:818px;width:240px;height:14px;border-radius:7px;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+.kn{position:absolute;left:1080px;top:740px;width:420px;height:170px;border-radius:32px;background:#fff;color:#000;display:grid;place-items:center;font-size:96px;font-weight:800;line-height:1;opacity:0;transform:perspective(900px) rotateY(90deg)}
+.kw{position:absolute;left:1080px;top:660px;width:420px;text-align:center;font-size:50px;font-weight:800;line-height:1;opacity:0}
+.kx{position:absolute;left:40px;top:77px;width:340px;height:16px;border-radius:8px;background:#000;transform:rotate(-12deg) scaleX(0);transform-origin:0 50%}
+.play .kt{animation:popm .45s .6s cubic-bezier(.3,1.6,.5,1) both}
+.play .kl{animation:grow .35s 1.05s both}
+.play .kw{animation:fxin .4s 1.3s both}
+.play .kn{animation:flip .55s 1.45s cubic-bezier(.3,1.3,.5,1) both}
+.play .kx{animation:strike .35s 2.4s cubic-bezier(.3,0,.2,1) both}
+@keyframes flip{from{opacity:1;transform:perspective(900px) rotateY(90deg)}to{opacity:1;transform:perspective(900px) rotateY(0)}}
+@keyframes strike{to{transform:rotate(-12deg) scaleX(1)}}
+.play .box{animation:pop0 .5s .5s cubic-bezier(.3,1.5,.5,1) both}
+.play .i1{animation:itemup .7s 1.2s cubic-bezier(.3,1.2,.5,1) both;--r:-12deg}
+.play .i2{animation:itemup .7s 1.9s cubic-bezier(.3,1.2,.5,1) both;--r:14deg}
+.play .q1{animation:qa .7s 1.7s both}.play .x1{animation:popm .4s 2.35s cubic-bezier(.3,1.6,.5,1) both}
+.play .q2{animation:qa .7s 2.3s both}.play .x2{animation:popm .4s 2.95s cubic-bezier(.3,1.6,.5,1) both}
+.play .bw .bowl{animation:pop0 .5s .5s cubic-bezier(.3,1.5,.5,1) both}
+.play .g1{animation:fadein .3s .8s both}
+.play .cs{animation:carryx 1.3s .7s 2 cubic-bezier(.45,0,.55,1) both,fxin .5s .2s both}   /* chopsticks fade in before they start moving */
+.play .cy{animation:carryy 1.3s .7s 2 cubic-bezier(.45,0,.55,1) both}
+.play .cy .cg{animation:held 1.3s .7s 2 linear both}
+.play .g2{animation:fadein .15s both;animation-delay:calc(1.42s + var(--k)*1.3s)}
+@keyframes up{from{opacity:0;transform:translateY(45%)}to{opacity:1;transform:none}}
+@keyframes lift{from{transform:translateY(-50%) scale(1)}to{transform:translateY(calc(-50% + 20px)) scale(.85)}}
+@keyframes open{0%{opacity:1;background:#fff;clip-path:inset(46% 50% 46% 50% round 6px)}45%{background:#fff;clip-path:inset(46% 0 46% 0 round 6px)}60%{background:#000}100%{opacity:1;background:#000;clip-path:inset(0 0 0 0 round 28px)}}
+@keyframes popc{from{opacity:0;transform:translateX(-50%) translateY(90px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes fadeup{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes fxout{to{opacity:0}}
+@keyframes fxin{from{opacity:0}to{opacity:1}}
+@keyframes pulse{from{opacity:.2}to{opacity:1}}
+@keyframes chirp{from{transform:none}to{transform:translateX(-2440px)}}
+@keyframes dot{0%{opacity:0;transform:scale(.3)}15%{opacity:.7;transform:none}100%{opacity:.25;transform:none}}
+@keyframes scan{from{left:-360px}to{left:1960px}}
+@keyframes faceIn{from{transform:translateY(520px)}to{transform:none}}
+@keyframes shake{from{rotate:-9deg}to{rotate:9deg;translate:0 -8px}}
+@keyframes ha{0%{opacity:0;transform:translateY(20px) scale(.6)}30%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-100px)}}
+@keyframes grow{to{transform:scaleX(1)}}
+@keyframes pop0{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes wob{0%{transform:scale(1)}30%{transform:scale(1.08,.9)}60%{transform:scale(.96,1.05)}100%{transform:scale(1)}}
+@keyframes px{from{transform:translateX(0)}to{transform:translateX(1400px)}}
+@keyframes py{
+ 0%{transform:translateY(600px);animation-timing-function:cubic-bezier(.5,0,1,1)}
+ 22%{transform:translateY(798px);animation-timing-function:cubic-bezier(0,0,.5,1)}
+ 40%{transform:translateY(600px);animation-timing-function:cubic-bezier(.5,0,1,1)}
+ 58%{transform:translateY(798px);animation-timing-function:cubic-bezier(0,0,.5,1)}
+ 72%{transform:translateY(690px);animation-timing-function:cubic-bezier(.5,0,1,1)}
+ 100%{transform:translateY(830px)}}
+@keyframes sink{to{opacity:0;transform:scale(.6)}}
+@keyframes splash{0%{opacity:0;transform:none}10%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),-130px)}}
+@keyframes stack{from{opacity:0;translate:0 -170px}to{opacity:1;translate:0 0}}
+@keyframes topple{to{transform:rotate(16deg) translateY(340px);opacity:0}}
+@keyframes drop{from{opacity:0;transform:translateY(-140px)}to{opacity:1;transform:none}}
+@keyframes clockout{from{opacity:1;transform:none}to{opacity:0;transform:scale(.9)}}
+@keyframes swing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bub{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes itemup{from{opacity:0;transform:translateY(0)}45%{opacity:1}to{opacity:1;transform:translateY(-250px) rotate(var(--r))}}
+@keyframes qa{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.1) rotate(-8deg)}70%{opacity:1;transform:rotate(8deg)}100%{opacity:0;transform:scale(.6)}}
+@keyframes popm{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes carryx{0%,8%{transform:translate(680px,826px)}55%,62%{transform:translate(1240px,826px)}100%{transform:translate(680px,826px)}}
+@keyframes carryy{0%,8%{transform:none}31%{transform:translateY(-110px)}55%,62%{transform:none}81%{transform:translateY(-110px)}100%{transform:none}}
+@keyframes held{0%,7%{opacity:0}9%,54%{opacity:1}56%,100%{opacity:0}}
+/* operator bar: shows when the mouse moves */
+#bar{display:none!important;position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#000;border-top:2px solid #fff;font-size:15px;z-index:9;opacity:0;pointer-events:none;transition:opacity .3s}
+body.bar #bar{opacity:1;pointer-events:auto}
+#bar button{font:600 15px var(--font);padding:9px 18px;background:#000;color:#fff;border:2px solid #fff;border-radius:99px;cursor:pointer}
+#bar button:hover{background:var(--red);border-color:var(--red)}
+#bar button.act{background:#fff;color:#000}
+#bar span{opacity:.75;margin-left:auto}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.play *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"></div>
+<script>
+// Edit the intros here.
+// fx: "ring" hide'n'seek, "laugh", "pong", "tower", "clock", "alpha", "talk", "trivia", "kategori", "find", "bowls" or "" (none).
+// sum: one very short sentence.
+const SCENES=[
+ {name:"Räkna till 100",title:"RÄKNA TILL 100",fx:"clock",sum:["Ställ dig upp när 100s har gått"]},
+ {name:"Alfabet Kedja",title:"ALFABET KEDJA",fx:"alpha",sum:["Djur, geografiska platser, ätbart"]},
+ {name:"Translator",title:"TRANSLATOR",fx:"talk",sum:["Ta reda på Melvins pappas jobb"]},
+ {name:"Identifiera objekt",title:"IDENTIFIERA OBJEKT",fx:"find",sum:["Gissa vad du plockar ur lådan"]},
+ {name:"Överföra från skål",title:"ÖVERFÖRA FRÅN SKÅL",fx:"bowls",sum:["Flytta riset till andra skålen"]},
+ {name:"Säg inte samma som Sixten",title:"SÄG INTE SAMMA SOM SIXTEN",fx:"trivia",key:"h",sum:["Trivia: svara inte samma som Sixten"]}
+];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ticks=[...Array(12)].map((_,i)=>`<line x1="150" y1="238" x2="150" y2="${i%3?252:262}" stroke="#fff" stroke-width="${i%3?7:14}" stroke-linecap="round" transform="rotate(${i*30} 150 340)"/>`).join("");
+const CLOCK=`<div class="cw"><div class="ck"><svg viewBox="0 0 300 520" width="300" height="520" aria-hidden="true">
+<line x1="150" y1="0" x2="150" y2="197" stroke="#fff" stroke-width="14"/>
+<circle cx="150" cy="340" r="136" fill="none" stroke="#fff" stroke-width="14"/>${ticks}
+<g class="hand hh"><rect x="143" y="276" width="14" height="71" rx="7" fill="#fff"/></g>
+<g class="hand hm"><rect x="143" y="246" width="14" height="101" rx="7" fill="#fff"/></g>
+<circle cx="150" cy="340" r="12" fill="#fff"/></svg></div></div>`;
+const LAUGH=`<div class="fx laugh"><div class="face"><svg viewBox="0 0 300 300" width="300" height="300" aria-hidden="true">
+<circle cx="150" cy="150" r="140" fill="none" stroke="#fff" stroke-width="14"/>
+<path d="M78 120q24-34 48 0M174 120q24-34 48 0" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>
+<path d="M72 166h156q0 86-78 86t-78-86z" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></svg></div>
+${[[500,660],[1210,640],[600,850],[1250,860],[1400,730]].map((p,k)=>`<span class="ha" style="left:${p[0]}px;top:${p[1]}px;--k:${k}">HA</span>`).join("")}</div>`;
+const PONG=`<div class="fx pong"><div class="table"></div><div class="bowl"></div>
+<div class="px"><div class="py"><div class="ball"></div></div></div>
+${[-90,0,90].map(d=>`<i class="drop" style="--dx:${d}px"></i>`).join("")}</div>`;
+/* house of cards: rows of leaning pairs with a flat card on top of each row */
+function tower(){
+  const L=145,a=17,dx=L*Math.sin(a*Math.PI/180),rh=L*Math.cos(a*Math.PI/180),out=[];let k=0;
+  [3,2,1].forEach((n,r)=>{
+    const yb=1040-r*(rh+14);
+    for(let j=0;j<n;j++){
+      const xc=960+(j-(n-1)/2)*118;
+      out.push(`<div class="cd" style="left:${xc-dx-7}px;top:${yb-L}px;width:14px;height:${L}px;transform-origin:50% 100%;transform:rotate(${a}deg);--k:${k++}"></div>`);
+      out.push(`<div class="cd" style="left:${xc+dx-7}px;top:${yb-L}px;width:14px;height:${L}px;transform-origin:50% 100%;transform:rotate(${-a}deg);--k:${k++}"></div>`);
+    }
+    if(n>1){const w=(n-1)*118+100;out.push(`<div class="cd" style="left:${960-w/2}px;top:${yb-rh-14}px;width:${w}px;height:14px;--k:${k++}"></div>`)}
+  });
+  return `<div class="fx"><div class="tw">${out.join("")}</div></div>`;
+}
+const TALK=`<div class="fx talk">
+<div class="bub l" style="left:250px;top:640px;--k:0">?</div>
+<div class="bub r" style="right:250px;top:650px;--k:1">你好！</div>
+<div class="bub l" style="left:360px;top:830px;--k:2">Vad jobbar han med?</div>
+<div class="bub r" style="right:320px;top:850px;--k:3">我不能说</div></div>`;
+const FIND=`<div class="fx find">
+<div class="it i1"></div>
+<div class="it i2"><svg viewBox="0 0 110 100" width="110" height="100"><path d="M55 10L100 88H10z" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></svg></div>
+<div class="box"></div>
+<span class="mk q1" style="left:720px;top:520px">?</span><span class="mk x1" style="left:735px;top:520px">!</span>
+<span class="mk q2" style="left:1150px;top:520px">?</span><span class="mk x2" style="left:1165px;top:520px">!</span></div>`;
+function bowls(){
+  let s=0;const r=()=>(s=(s*9301+49297)%233280)/233280;
+  const pile=[...Array(14)].map(()=>`<i class="gr g1" style="left:${560+r()*240}px;top:${812+r()*16}px;transform:rotate(${r()*180}deg)"></i>`).join("");
+  const moved=[0,1].map(k=>`<i class="gr g2" style="left:${1215+k*22}px;top:${818-k%2*6}px;--k:${k}"></i>`).join("");
+  return `<div class="fx bw"><div class="bowl b1"></div><div class="bowl b2"></div>${pile}${moved}<div class="cs"><div class="cy"><i></i><i></i><i class="cg"></i></div></div></div>`;
+}
+/* alfabet kedja: letter tiles pop in one after another, each joined to the last */
+function alpha(){
+  const it=["A","B","C","D","E","…","Ö"],w=i=>it[i]==="…"?110:150,gap=56;
+  let x=(1920-(it.reduce((s,_,i)=>s+w(i),0)+gap*(it.length-1)))/2;const out=[];
+  it.forEach((c,i)=>{
+    out.push(c==="…"?`<div class="dts" style="left:${x}px;width:110px;--k:${i}">…</div>`:`<div class="al" style="left:${x}px;--k:${i}">${c}</div>`);
+    x+=w(i);
+    if(i<it.length-1){out.push(`<i class="lk" style="left:${x}px;width:${gap}px;--k:${i}"></i>`);x+=gap}
+  });
+  return `<div class="fx alpha">${out.join("")}</div>`;
+}
+/* säg inte samma som sixten: two speech bubbles with the same answer, then a cross */
+const TRIVIA=`<div class="fx trv">
+<div class="bub l" style="left:330px;top:700px;--k:0">Paris</div>
+<div class="bub r" style="right:330px;top:700px;--k:1">Paris</div>
+<div class="no"><svg viewBox="0 0 190 190" width="190" height="190" aria-hidden="true"><circle cx="95" cy="95" r="82" fill="none" stroke="#fff" stroke-width="14"/><path d="M62 62L128 128M128 62L62 128" stroke="#fff" stroke-width="16" stroke-linecap="round"/></svg></div></div>`;
+const KATEGORI=`<div class="fx kat"><div class="kt">DJUR</div><i class="kl"></i><div class="kw">Sixten skrev</div><div class="kn">KATT<i class="kx"></i></div></div>`;
+const FX={kategori:KATEGORI,alpha:alpha(),trivia:TRIVIA,ring:'<div class="ring"></div>',laugh:LAUGH,pong:PONG,tower:tower(),clock:CLOCK,talk:TALK,find:FIND,bowls:bowls()};
+function layer(s,i){
+  const size=Math.min(220,Math.floor(1700/([...s.title].length*.66)));
+  const letters=[...s.title].map((c,k)=>`<span class="ln"><i style="--k:${k}">${c===" "?"&nbsp;":esc(c)}</i></span>`).join("");
+  const sum=`<b>${s.sum[0].split(" ").map((w,k)=>`<i style="--k:${k}">${esc(w)}</i>`).join(" ")}</b>`;
+  return `<section class="layer" data-i="${i}">
+  <div class="ttl" style="font-size:${size}px" aria-label="${esc(s.title)}">${letters}</div>
+  ${FX[s.fx]||""}
+  <div class="sum">${sum}</div></section>`;
+}
+const st=document.getElementById("stage"),bar=document.getElementById("bar");
+st.innerHTML=SCENES.map(layer).join("");
+const layers=[...st.querySelectorAll(".layer")];
+bar.innerHTML=SCENES.map((s,i)=>`<button data-i="${i}">${i+1} ${esc(s.name)}</button>`).join("")+'<button data-r="1">Spela igen (Mellanslag)</button><span>Tangent 1–9 väljer intro</span>';
+let cur=0;
+function show(i){
+  cur=i;
+  layers.forEach(l=>l.classList.remove("on","play"));
+  const l=layers[i];l.classList.add("on");void l.offsetWidth;l.classList.add("play");
+  bar.querySelectorAll("button[data-i]").forEach(b=>b.classList.toggle("act",+b.dataset.i===i));
+}
+bar.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;show(b.dataset.r?cur:+b.dataset.i)});
+st.addEventListener("click",()=>show(cur));
+document.addEventListener("keydown",e=>{
+  if(e.key==="0"||e.code==="Digit0"||e.code==="Numpad0"){if(window.parent===window)location.href="index.html";return}
+  const NUM=SCENES.filter(x=>!x.key);   /* cards on number keys; the rest have their own letter */
+  if(/^[1-9]$/.test(e.key)&&+e.key<=NUM.length){show(SCENES.indexOf(NUM[+e.key-1]));return}
+  const kk=SCENES.findIndex(s=>s.key&&s.key===e.key.toLowerCase());if(kk>=0){show(kk);return}
+  if(e.key===" "||e.key==="Enter"||e.key.toLowerCase()==="r"){e.preventDefault();show(cur)}
+});
+/* no menu on screen: keys 1–9, H and Space only */
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>show(0),300));
+</script>
+</body>
+</html>
