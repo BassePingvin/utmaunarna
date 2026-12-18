@@ -68,8 +68,8 @@ iframe[hidden]{display:none}
 </style>
 </head>
 <body>
-<iframe id="board" src="poangtavla.html?v=2026121807" title="Poängtavla"></iframe>
-<iframe id="intro" src="intros.html?v=2026121807" title="Titelkort" hidden></iframe>
+<iframe id="board" src="poangtavla.html?v=2026121808" title="Poängtavla"></iframe>
+<iframe id="intro" src="intros.html?v=2026121808" title="Titelkort" hidden></iframe>
 <div id="blank" title="Röd skärm"></div>
 <div id="cd" class="scr" hidden><div class="stg">
   <div class="cdl">UTMAUNARNA BÖRJAR SNART</div>
@@ -471,6 +471,7 @@ function onKey(e){
   if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA)$/.test(t.tagName)))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;
+  if(k===' '||e.code==='Space'||k==='ArrowRight'||k==='ArrowLeft')hideCursor();   /* stepping hides the mouse until it moves */
   if(k==='0'||e.code==='Digit0'||e.code==='Numpad0'){stop(e);points();return}
   if(k==='Enter'){stop(e);showBlank();return}
   if(setup()){ if(e.code==='Digit9'||e.code==='Numpad9'){bd().body.classList.remove('edit');stop(e);draw()} return }
@@ -499,6 +500,15 @@ function onKey(e){
   if(k==='Escape'){stop(e);key('Escape');return}
 }
 function stop(e){e.preventDefault();e.stopImmediatePropagation()}
+/* mouse pointer: hidden by Space / arrows, back as soon as the mouse really moves */
+function curDocs(){const a=[document];try{a.push(bd())}catch(x){}try{a.push(intro.contentDocument)}catch(x){}return a.filter(Boolean)}
+function hideCursor(){
+  curDocs().forEach(d=>{if(!d.getElementById('nocur-css')){const st=d.createElement('style');st.id='nocur-css';st.textContent='html.nocur,html.nocur *{cursor:none!important}';(d.head||d.documentElement).appendChild(st)}d.documentElement.classList.add('nocur')});
+  nat({cmd:'nocursor'});
+}
+let curXY='';
+function curMove(e){const p=e.screenX+','+e.screenY;if(p===curXY)return;curXY=p;curDocs().forEach(d=>d.documentElement.classList.remove('nocur'))}
+addEventListener('mousemove',curMove,true);
 addEventListener('keydown',unlockSound,true);addEventListener('pointerdown',unlockSound,true);
 addEventListener('keydown',onKey,true);addEventListener('keyup',onKeyUp,true);
 
@@ -508,13 +518,14 @@ board.addEventListener('load',()=>{
     w.document.body.classList.remove('edit');   /* start stream-clean: only the corner strip */
     w.addEventListener('keydown',unlockSound,true);w.addEventListener('pointerdown',unlockSound,true);
     w.addEventListener('keydown',onKey,true);w.addEventListener('keyup',onKeyUp,true);
+    w.addEventListener('mousemove',curMove,true);
     let q=0;new MutationObserver(()=>{if(!q){q=requestAnimationFrame(()=>{q=0;draw()})}}).observe(w.document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style']});
     w.focus();
   }catch(e){}
   draw();
 });
 {let saved=null;try{saved=JSON.parse(localStorage.getItem(ORDER_KEY)||'null')}catch(e){}setShow(Array.isArray(saved)&&saved.length?saved:DEFAULT_SHOW,false)}
-intro.addEventListener('load',()=>{try{intro.contentWindow.addEventListener('keydown',unlockSound,true);intro.contentWindow.addEventListener('pointerdown',unlockSound,true);intro.contentWindow.addEventListener('keydown',onKey,true);intro.contentWindow.addEventListener('keyup',onKeyUp,true)}catch(e){}});
+intro.addEventListener('load',()=>{try{intro.contentWindow.addEventListener('keydown',unlockSound,true);intro.contentWindow.addEventListener('pointerdown',unlockSound,true);intro.contentWindow.addEventListener('keydown',onKey,true);intro.contentWindow.addEventListener('keyup',onKeyUp,true);intro.contentWindow.addEventListener('mousemove',curMove,true)}catch(e){}});
 }
 </script>
 </body>

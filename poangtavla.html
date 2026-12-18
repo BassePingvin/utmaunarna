@@ -121,7 +121,7 @@ async function send(){
   const ord=order().reverse().filter(i=>Math.max(0,S.p[i].s+S.p[i].pend)!==S.p[i].s);
   if(!ord.length){S.p.forEach(q=>q.pend=0);render();return}
   const top0=Math.max(...S.p.map(q=>q.s));
-  R={shown:S.p.map(q=>q.s),active:-1,ord:order(),rank:S.p.map((_,i)=>rank(i)),lead:top0>0?S.p.map((_,i)=>i).filter(i=>S.p[i].s===top0):[]};render();await sleep(1000);   /* controls gone, 1 s of stillness, then the reveal */
+  R={shown:S.p.map(q=>q.s),active:-1,ord:order(),rank:S.p.map((_,i)=>rank(i)),lead:top0>0?S.p.map((_,i)=>i).filter(i=>S.p[i].s===top0):[]};render();await sleep(3000);   /* controls gone, 3 s of stillness, then the reveal */
   for(const i of ord){
     R.active=i;render();await sleep(1400);
     const q=S.p[i],target=Math.max(0,q.s+q.pend),n=Math.abs(target-R.shown[i]),dir=target>R.shown[i]?1:-1,step=Math.min(200,1200/n);
