@@ -24,23 +24,23 @@ iframe[hidden]{display:none}
 #cd{z-index:4}          /* under the videos: the intro cuts in over it */
 #pz{z-index:30}         /* over everything on stream */
 .stg{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
-.cdl{position:absolute;left:0;right:0;top:330px;text-align:center;font-weight:700;font-size:46px;letter-spacing:.32em;padding-left:.32em;opacity:.9}
-.cdt{position:absolute;left:0;right:0;top:390px;text-align:center;font-weight:800;font-size:300px;line-height:1;letter-spacing:-6px;font-variant-numeric:tabular-nums}
-.cdb{position:absolute;left:560px;width:800px;top:735px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}
+.cdl{position:absolute;left:0;right:0;top:170px;text-align:center;font-weight:700;font-size:46px;letter-spacing:.32em;padding-left:.32em;opacity:.9}
+.cdt{position:absolute;left:0;right:0;top:230px;text-align:center;font-weight:800;font-size:300px;line-height:1;letter-spacing:-6px;font-variant-numeric:tabular-nums}
+.cdb{position:absolute;left:560px;width:800px;top:575px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}
 .cdb i{position:absolute;inset:0;background:#fff;border-radius:5px;transform-origin:left}
-.pop{position:absolute;width:300px;text-align:center;opacity:0;transform:scale(.6);transition:opacity .9s ease,transform .9s cubic-bezier(.2,1.4,.4,1)}
-.pop.in{opacity:.92;transform:scale(1)}
-.pop.out{opacity:0;transform:scale(.85);transition:opacity .9s ease,transform .9s ease}
-.pop svg{display:block;margin:0 auto;overflow:visible}
-.pop b{display:block;margin-top:10px;font-weight:700;font-size:30px;letter-spacing:.06em}
+.pop{position:absolute;left:810px;top:660px;width:300px;height:300px;display:grid;place-items:center;opacity:0;transform:scale(.7);transition:opacity .8s ease,transform .8s cubic-bezier(.2,1.4,.4,1)}
+.pop.in{opacity:.95;transform:scale(1)}
+.pop.out{opacity:0;transform:scale(.9);transition:opacity .8s ease,transform .8s ease}
+.pop svg{display:block;overflow:visible}
 .pop *{animation-play-state:paused}.pop.in *{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes blink3{0%,8%{opacity:0;transform:translateY(14px)}18%,85%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes swapA{0%,45%{opacity:1}50%,95%{opacity:.15}100%{opacity:1}}
 @keyframes swapB{0%,45%{opacity:.15}50%,95%{opacity:1}100%{opacity:.15}}
-@keyframes sweep{0%,100%{transform:translateX(-70px)}50%{transform:translateX(70px)}}
-@keyframes hop{0%{transform:translate(0,0)}25%{transform:translate(75px,-90px)}50%{transform:translate(150px,0)}75%{transform:translate(75px,-90px)}100%{transform:translate(0,0)}}
-@keyframes cross{0%,40%{stroke-dashoffset:142;opacity:0}44%{opacity:1}60%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes sweep{0%,100%{transform:translateX(-24px)}50%{transform:translateX(24px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-46px)}}
+@keyframes link{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+@keyframes cross{0%,30%{stroke-dashoffset:150;opacity:0}34%{opacity:1}60%,100%{stroke-dashoffset:0;opacity:1}}
 .pzt{position:absolute;left:0;right:0;top:540px;transform:translateY(-62%);text-align:center;font-weight:800;font-size:190px;line-height:1;letter-spacing:-4px;white-space:nowrap}
 .pzs{position:absolute;left:0;right:0;top:640px;text-align:center;font-weight:700;font-size:48px;letter-spacing:.3em;padding-left:.3em;opacity:.9}
 .pzd{position:absolute;left:50%;top:760px;transform:translateX(-50%);display:flex;gap:26px}
@@ -376,16 +376,15 @@ for(const v of vids)v.addEventListener('volumechange',soundState);
 const cd=$('cd'),cdt=$('cdt'),cdbar=$('cdbar'),pops=$('pops'),pz=$('pz');
 const SW='fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"';
 const TX='fill="#fff" font-family="futura-pt,Futura,Jost,sans-serif" font-weight="800" text-anchor="middle"';
-const POPS=[
-  ['Räkna till 100',`<svg width="220" height="190" viewBox="0 0 220 190"><circle cx="110" cy="95" r="80" ${SW}/><path d="M110 22v12M110 156v12M37 95h12M171 95h12" ${SW} stroke-width="8"/><g style="transform-origin:110px 95px;animation:spin 3s linear infinite"><path d="M110 95V38" ${SW}/></g><circle cx="110" cy="95" r="10" fill="#fff"/></svg>`],
-  ['Alfabet kedja',`<svg width="270" height="190" viewBox="0 0 270 190">${['A','B','C'].map((c,i)=>`<g style="animation:blink3 3.2s ${i*.45}s ease-out infinite both"><rect x="${8+i*90}" y="55" width="74" height="80" rx="12" ${SW} stroke-width="10"/><text x="${45+i*90}" y="114" font-size="52" ${TX}>${c}</text></g>`).join('')}</svg>`],
-  ['Translator',`<svg width="270" height="190" viewBox="0 0 270 190"><g style="animation:swapA 3s ease-in-out infinite"><path d="M14 20h130q12 0 12 12v52q0 12-12 12H60l-26 24v-24H26q-12 0-12-12V32q0-12 12-12z" ${SW} stroke-width="10"/><text x="85" y="72" font-size="38" ${TX}>HEJ</text></g><g style="animation:swapB 3s ease-in-out infinite"><path d="M126 82h120q12 0 12 12v52q0 12-12 12h-8v24l-26-24h-86q-12 0-12-12V94q0-12 12-12z" ${SW} stroke-width="10"/><text x="186" y="134" font-size="38" ${TX}>你好</text></g></svg>`],
-  ['Identifiera objekt',`<svg width="260" height="190" viewBox="0 0 260 190"><path d="M50 160l24-40 24 40z" ${SW} stroke-width="8"/><rect x="112" y="122" width="38" height="38" rx="4" ${SW} stroke-width="8"/><circle cx="200" cy="141" r="20" ${SW} stroke-width="8"/><g style="animation:sweep 3.4s ease-in-out infinite"><circle cx="130" cy="64" r="38" ${SW}/><path d="M157 91l26 26" ${SW} stroke-width="16"/></g></svg>`],
-  ['Överföra från skål',`<svg width="280" height="190" viewBox="0 0 280 190"><path d="M20 112h90q0 58-45 58t-45-58z" ${SW} stroke-width="10"/><path d="M170 112h90q0 58-45 58t-45-58z" ${SW} stroke-width="10"/><g style="animation:hop 2.6s ease-in-out infinite"><circle cx="65" cy="98" r="13" fill="#fff"/></g><path d="M196 18l-38 70M214 22l-48 68" ${SW} stroke-width="7"/></svg>`],
-  ['Säg inte samma som Sixten',`<svg width="280" height="190" viewBox="0 0 280 190"><rect x="8" y="60" width="118" height="72" rx="12" ${SW} stroke-width="10"/><text x="67" y="108" font-size="30" ${TX}>PARIS</text><rect x="154" y="60" width="118" height="72" rx="12" ${SW} stroke-width="10"/><text x="213" y="108" font-size="30" ${TX}>PARIS</text><path d="M168 42l90 108M258 42l-90 108" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" stroke-dasharray="142 400" style="animation:cross 3s ease-in-out infinite alternate"/></svg>`],
+const POPS=[   /* one simple symbol per challenge, no text */
+  ['Räkna till 100',`<svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" ${SW}/><g style="transform-origin:100px 100px;animation:spin 3s linear infinite"><path d="M100 100V42" ${SW}/></g><circle cx="100" cy="100" r="10" fill="#fff"/></svg>`],
+  ['Alfabet kedja',`<svg width="220" height="200" viewBox="0 0 220 200"><rect x="14" y="70" width="110" height="60" rx="30" ${SW}/><g style="animation:link 2.4s ease-in-out infinite"><rect x="96" y="70" width="110" height="60" rx="30" ${SW}/></g></svg>`],
+  ['Translator',`<svg width="220" height="200" viewBox="0 0 220 200"><g style="animation:swapA 3s ease-in-out infinite"><path d="M20 30h104q12 0 12 12v46q0 12-12 12H62l-26 22v-22h-4q-12 0-12-12V42q0-12 12-12z" ${SW}/></g><g style="animation:swapB 3s ease-in-out infinite"><path d="M96 84h92q12 0 12 12v46q0 12-12 12h-2v22l-26-22H96q-12 0-12-12V96q0-12 12-12z" ${SW}/></g></svg>`],
+  ['Identifiera objekt',`<svg width="200" height="200" viewBox="0 0 200 200"><g style="animation:sweep 3.4s ease-in-out infinite"><circle cx="86" cy="86" r="52" ${SW}/><path d="M124 124l44 44" ${SW} stroke-width="18"/></g></svg>`],
+  ['Överföra från skål',`<svg width="200" height="200" viewBox="0 0 200 200"><path d="M30 118h140q0 64-70 64t-70-64z" ${SW}/><g style="animation:hop 1.8s ease-in-out infinite"><circle cx="100" cy="96" r="15" fill="#fff"/></g><path d="M128 18l-26 62M148 24l-34 58" ${SW} stroke-width="8"/></svg>`],
+  ['Säg inte samma som Sixten',`<svg width="200" height="200" viewBox="0 0 200 200"><path d="M40 78h120M40 122h120" ${SW} stroke-width="16"/><path d="M128 40L72 160" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-dasharray="150 400" style="animation:cross 3s ease-in-out infinite alternate"/></svg>`],
 ];
-const SPOTS=[[110,90],[1510,90],[110,720],[1510,720],[70,400],[1550,400]];
-let cdEnd=0,cdTotal=0,cdTick=0,popT=0,popN=0,spot=-1,popOrder=[...POPS.keys()];
+let cdEnd=0,cdTotal=0,cdTick=0,popT=0,popN=0,popOrder=[...POPS.keys()];
 function fitStages(){const s=Math.min(innerWidth/1920,innerHeight/1080);for(const e of document.querySelectorAll('.stg'))e.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fitStages);fitStages();
 function cdStop(){clearInterval(cdTick);cdTick=0;clearTimeout(popT);pops.textContent=''}
@@ -402,18 +401,16 @@ function startCountdown(sec){
     if(left<=0&&pz.hidden){cdStop();if(SHOW[at]===step)go(at+1)}
   };
   tick();cdTick=setInterval(tick,200);
-  popT=setTimeout(nextPop,2500);
+  popT=setTimeout(nextPop,1200);
 }
-function nextPop(){
+function nextPop(){   /* the symbols take turns under the timer */
   if(!cdTick)return;
   if(popN%POPS.length===0)popOrder.sort(()=>Math.random()-.5);
   const [name,svg]=POPS[popOrder[popN++%POPS.length]];
-  let s;do s=Math.floor(Math.random()*SPOTS.length);while(s===spot);spot=s;
-  const el=document.createElement('div');el.className='pop';el.style.left=SPOTS[s][0]+'px';el.style.top=SPOTS[s][1]+'px';
-  el.innerHTML=svg+'<b>'+name.toUpperCase()+'</b>';pops.appendChild(el);
+  const el=document.createElement('div');el.className='pop';el.title=name;el.innerHTML=svg;pops.appendChild(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
-  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),1000)},7000);
-  popT=setTimeout(nextPop,10000);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),900)},6500);
+  popT=setTimeout(nextPop,7500);
 }
 window.skipCountdownTo=sec=>{cdEnd=performance.now()+sec*1000};   /* for the app's self-test */
 
