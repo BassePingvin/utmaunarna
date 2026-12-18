@@ -164,6 +164,7 @@ const DEFAULT_SHOW=[
   {video:'videos/mandarin-martin.mp4'},         /*   Mandarin: Martin */
   {video:'videos/mandarin-sara.mp4'},           /*   Mandarin: Sara */
   {video:'videos/mandarin-elias-tasneem.mp4'},  /*   Mandarin: Elias & Tasneem */
+  {video:'videos/mandarin-melvin.mp4'},         /*   Mandarin: Melvin */
   {board:true},                                 /*   scoreboard */
   {card:3},                                     /* Identifiera objekt */
   {video:'videos/identifiera-regel.mp4'},       /*   rules (Martin & Elias) */
@@ -179,8 +180,8 @@ const OUTRO={video:'videos/outro.mp4',outro:true};
 /* names for the running-order window (card numbers as in SCENES in intros.html) */
 const CARD_NAMES=['Räkna till 100','Alfabet kedja','Translator','Identifiera objekt','Överföra från skål','Säg inte samma som Sixten'];
 const VIDEO_LIB=[['videos/intro-2.mp4','Intro'],['videos/inslag-100.mp4','Inslag 100'],['videos/elias-100.mp4','Elias 100'],['videos/identifiera-regel.mp4','Identifiera – regler (Martin & Elias)'],['videos/identifiera-objekt.mp4','Identifiera objekt – video'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
-  ['videos/mandarin-sara.mp4','Mandarin – Sara'],['videos/mandarin-elias-tasneem.mp4','Mandarin – Elias & Tasneem']];
-const ORDER_KEY='utmaunarna-order-v4';
+  ['videos/mandarin-sara.mp4','Mandarin – Sara'],['videos/mandarin-elias-tasneem.mp4','Mandarin – Elias & Tasneem'],['videos/mandarin-melvin.mp4','Mandarin – Melvin']];
+const ORDER_KEY='utmaunarna-order-v5';
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const stepName=st=>st.outro?'Outro (eftertexter)':st.board?'Poängtavla':st.timer?'Nedräkning '+mmss(st.timer):st.card!=null?(CARD_NAMES[st.card]||'Titelkort '+(st.card+1)):((VIDEO_LIB.find(v=>v[0]===st.video)||[0,st.video])[1]);
 const okStep=st=>st&&(st.board===true||Number.isInteger(st.timer)&&st.timer>0||Number.isInteger(st.card)&&CARD_NAMES[st.card]||typeof st.video==='string'&&!st.outro);
