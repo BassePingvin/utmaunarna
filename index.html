@@ -152,7 +152,7 @@ async function play(i){
    switches at once; what is on screen stays until the next thing is ready. A video that ends holds its last frame. */
 const DEFAULT_SHOW=[
   {timer:300},                                  /* 5-minute countdown; at 0:00 the intro starts by itself */
-  {video:'videos/intro.mp4'},                   /* intro */
+  {video:'videos/intro-2.mp4'},                 /* intro (INTRO sändning 2) */
   {card:0},                                     /* Räkna till 100 */
   {video:'videos/inslag-100.mp4'},              /*   Inslag 100 */
   {video:'videos/elias-100.mp4'},               /*   Elias 100 */
@@ -178,7 +178,7 @@ const DEFAULT_SHOW=[
 const OUTRO={video:'videos/outro.mp4',outro:true};
 /* names for the running-order window (card numbers as in SCENES in intros.html) */
 const CARD_NAMES=['Räkna till 100','Alfabet kedja','Translator','Identifiera objekt','Överföra från skål','Säg inte samma som Sixten'];
-const VIDEO_LIB=[['videos/intro.mp4','Intro'],['videos/inslag-100.mp4','Inslag 100'],['videos/elias-100.mp4','Elias 100'],['videos/identifiera-regel.mp4','Identifiera – regler (Martin & Elias)'],['videos/identifiera-objekt.mp4','Identifiera objekt – video'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
+const VIDEO_LIB=[['videos/intro-2.mp4','Intro'],['videos/inslag-100.mp4','Inslag 100'],['videos/elias-100.mp4','Elias 100'],['videos/identifiera-regel.mp4','Identifiera – regler (Martin & Elias)'],['videos/identifiera-objekt.mp4','Identifiera objekt – video'],['videos/mandarin-intro.mp4','Mandarin intro'],['videos/mandarin-martin.mp4','Mandarin – Martin'],
   ['videos/mandarin-sara.mp4','Mandarin – Sara'],['videos/mandarin-elias-tasneem.mp4','Mandarin – Elias & Tasneem']];
 const ORDER_KEY='utmaunarna-order-v4';
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -187,6 +187,8 @@ const okStep=st=>st&&(st.board===true||Number.isInteger(st.timer)&&st.timer>0||N
 let SHOW=[],cur=null;
 let at=-1;   /* the step on screen now; -1 = before the start */
 function setShow(list,save){
+  /* a saved order from before the new intro points at the old file name */
+  list=list.map(st=>st&&st.video==='videos/intro.mp4'?{video:'videos/intro-2.mp4'}:st);
   SHOW=list.filter(okStep).concat(OUTRO);   /* the same step objects, so the one on screen is still found after a move */
   at=SHOW.indexOf(cur);
   if(save)try{localStorage.setItem(ORDER_KEY,JSON.stringify(SHOW.slice(0,-1)))}catch(e){}
