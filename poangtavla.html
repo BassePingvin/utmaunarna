@@ -69,10 +69,12 @@ const KEY="utmaunarna-v3";
 const NAMES=["Sara","Elias","Tasneem","Martin"];
 let S={sel:0,p:NAMES.map(n=>({n,s:0,pend:0,img:""}))};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-/* every start: everyone on 0 points; placeholder names become the cast */
+/* every start: everyone on their starting points (from sändning 1); placeholder names become the cast */
+const START={elias:13,tasneem:11,martin:9,sara:7};
+const startPts=q=>START[String(q.n||'').trim().toLowerCase()]||0;
 /* each contestant's own photo, cropped with the head in the middle; a photo picked in setup (key 9) still wins */
 const PHOTOS={Sara:"photo-sara.jpg",Elias:"photo-elias.jpg",Tasneem:"photo-tasneem.jpg",Martin:"photo-martin.jpg"};
-S.p.forEach((q,i)=>{q.s=0;q.pend=0;if(NAMES[i]&&(!q.n||/^Deltagare \d+$/.test(q.n)))q.n=NAMES[i];if(!/^data:/.test(q.img||"")&&PHOTOS[q.n])q.img=PHOTOS[q.n]});
+S.p.forEach((q,i)=>{q.pend=0;if(NAMES[i]&&(!q.n||/^Deltagare \d+$/.test(q.n)))q.n=NAMES[i];q.s=startPts(q);if(!/^data:/.test(q.img||"")&&PHOTOS[q.n])q.img=PHOTOS[q.n]});
 S.p.forEach(q=>q.pend=q.pend||0);
 let R=null,cards=[];
 const $=id=>document.getElementById(id);
@@ -162,12 +164,12 @@ $("bAdd").onclick=()=>{if(S.p.length>=6)return;S.p.push({n:"Deltagare "+(S.p.len
 $("bDel").onclick=()=>{if(S.p.length<=1)return;S.p.splice(S.sel,1);render()};
 let rt;$("bReset").onclick=()=>{const b=$("bReset");
   if(!rt){b.textContent="Klicka igen för att nollställa";rt=setTimeout(()=>{rt=0;b.textContent="Nollställ poäng"},3000);return}
-  clearTimeout(rt);rt=0;b.textContent="Nollställ poäng";S.p.forEach(q=>{q.s=0;q.pend=0});render()};
+  clearTimeout(rt);rt=0;b.textContent="Nollställ poäng";S.p.forEach(q=>{q.s=startPts(q);q.pend=0});render()};
 $("bHide").onclick=()=>document.body.classList.remove("edit");
 /* everyone back to 0: click twice (the first click asks) */
 let zt;$("zero").onclick=()=>{const b=$("zero");
   if(!zt){b.textContent="Säker? Klicka igen";b.classList.add("sure");zt=setTimeout(()=>{zt=0;b.textContent="Nollställ alla";b.classList.remove("sure")},3000);return}
-  clearTimeout(zt);zt=0;b.textContent="Nollställ alla";b.classList.remove("sure");S.p.forEach(q=>{q.s=0;q.pend=0});render()};
+  clearTimeout(zt);zt=0;b.textContent="Nollställ alla";b.classList.remove("sure");S.p.forEach(q=>{q.s=startPts(q);q.pend=0});render()};
 
 document.addEventListener("keydown",e=>{
   if(e.target.isContentEditable){if(e.key==="Enter"){e.preventDefault();e.target.blur()}return}
