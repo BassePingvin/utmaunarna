@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UTMAUNARNA Utmaningar</title>
-<meta name="claude:search" content="Six 16:9 red-and-black animated challenge title cards in one page, switched with the keys 1 to 5 and H. Each card has a big title that animates in, a short animation about the task, such as a laughing face, a bouncing ping-pong ball, a card tower or chopsticks moving rice, and then one black box summing up the challenge and its rules.">
+<meta name="claude:search" content="Six 16:9 red-and-black animated challenge title cards in one page, switched with the keys 1 to 5 and H. Each card has a big title that animates in, a short animation about the task, such as a laughing face, a bouncing ping-pong ball, a card tower or chopsticks moving beans, and then one black box summing up the challenge and its rules.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
@@ -63,17 +63,17 @@ html,body{height:100%;background:var(--red);overflow:hidden;font-family:var(--fo
 .i2{left:1000px;top:856px;width:110px;height:100px}
 .i2 svg{display:block}
 .mk{position:absolute;font-size:120px;font-weight:800;line-height:1;opacity:0;z-index:3}
-/* 9 överföra från skål: chopsticks move rice between two bowls */
+/* 9 överföra från skål: chopsticks move beans between two bowls */
 .bw .bowl{top:830px;width:320px;height:140px;transform:scale(0);transform-origin:50% 100%}
 .b1{left:520px}.b2{left:1080px}
-.gr{position:absolute;width:16px;height:9px;border-radius:50%;background:#fff}
+.gr{position:absolute;width:30px;height:19px;border-radius:50%;background:#fff}
 .g2{opacity:0}
 .cs{position:absolute;left:0;top:0;transform:translate(680px,826px);opacity:0}
 .cy{position:absolute;left:0;top:0}
 .cy i{position:absolute;left:-7px;top:-230px;width:14px;height:230px;background:#fff;border-radius:7px;transform-origin:50% 100%}
 .cy i:first-child{transform:rotate(24deg)}
 .cy i:nth-child(2){transform:rotate(30deg)}
-.cy .cg{left:-8px;top:-8px;width:16px;height:9px;background:#fff;border-radius:50%;transform:none;opacity:0}
+.cy .cg{left:-15px;top:-14px;width:30px;height:19px;background:#fff;border-radius:50%;transform:none;opacity:0}
 /* H frekvens: a speaker plays a wave whose pitch keeps dropping, then a "?" */
 /* 6 alfabet kedja: a chain of letter tiles joined by links */
 .al{position:absolute;top:720px;width:150px;height:150px;border:14px solid #fff;border-radius:36px;display:grid;place-items:center;font-size:92px;font-weight:800;line-height:1;opacity:0}
@@ -197,7 +197,7 @@ const SCENES=[
  {name:"Alfabet Kedja",title:"ALFABET KEDJA",fx:"alpha",sum:["Djur, geografiska platser, ätbart"]},
  {name:"Translator",title:"TRANSLATOR",fx:"talk",sum:["Ta reda på Melvins pappas jobb"]},
  {name:"Identifiera objekt",title:"IDENTIFIERA OBJEKT",fx:"find",sum:["Gissa vad du plockar ur lådan"]},
- {name:"Överföra från skål",title:"ÖVERFÖRA FRÅN SKÅL",fx:"bowls",sum:["Flytta riset till andra skålen"]},
+ {name:"Överföra från skål",title:"ÖVERFÖRA FRÅN SKÅL",fx:"bowls",sum:["Flytta bönorna till andra skålen"]},
  {name:"Säg inte samma som Sixten",title:"SÄG INTE SAMMA SOM SIXTEN",fx:"trivia",key:"h",sum:["Trivia: svara inte samma som Sixten"]}
 ];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -243,8 +243,8 @@ const FIND=`<div class="fx find">
 <span class="mk q2" style="left:1150px;top:520px">?</span><span class="mk x2" style="left:1165px;top:520px">!</span></div>`;
 function bowls(){
   let s=0;const r=()=>(s=(s*9301+49297)%233280)/233280;
-  const pile=[...Array(14)].map(()=>`<i class="gr g1" style="left:${560+r()*240}px;top:${812+r()*16}px;transform:rotate(${r()*180}deg)"></i>`).join("");
-  const moved=[0,1].map(k=>`<i class="gr g2" style="left:${1215+k*22}px;top:${818-k%2*6}px;--k:${k}"></i>`).join("");
+  const pile=[...Array(10)].map(()=>`<i class="gr g1" style="left:${560+r()*226}px;top:${806+r()*16}px;transform:rotate(${r()*180}deg)"></i>`).join("");
+  const moved=[0,1].map(k=>`<i class="gr g2" style="left:${1205+k*34}px;top:${810-k%2*6}px;--k:${k}"></i>`).join("");
   return `<div class="fx bw"><div class="bowl b1"></div><div class="bowl b2"></div>${pile}${moved}<div class="cs"><div class="cy"><i></i><i></i><i class="cg"></i></div></div></div>`;
 }
 /* alfabet kedja: letter tiles pop in one after another, each joined to the last */
